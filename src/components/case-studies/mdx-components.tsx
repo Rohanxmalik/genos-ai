@@ -9,13 +9,13 @@ type C = { children?: ReactNode }
 const tableComponents = {
   table: ({ children }: C) => (
     // Narrow tables wrap to fit; only genuinely wide ones scroll sideways on phones
-    <div className="mb-8 overflow-x-auto rounded-xl border border-white/10 [scrollbar-color:rgba(255,255,255,0.2)_transparent] [scrollbar-width:thin]">
+    <div className="scroll-shadow-x mb-8 overflow-x-auto rounded-xl border border-white/10 [scrollbar-color:rgba(255,255,255,0.2)_transparent] [scrollbar-width:thin]">
       <table className="w-full border-collapse text-left text-sm">{children}</table>
     </div>
   ),
   thead: ({ children }: C) => <thead className="bg-white/[0.04]">{children}</thead>,
   th: ({ children }: C) => (
-    <th className="border-b border-white/10 px-4 py-3 text-xs font-medium text-white/50">{children}</th>
+    <th className="border-b border-white/10 px-4 py-3 text-xs font-medium text-white/75">{children}</th>
   ),
   td: ({ children }: C) => (
     <td className="border-b border-white/[0.06] px-4 py-3 align-top leading-relaxed text-white/75 first:font-medium first:text-white/90">
@@ -72,7 +72,7 @@ function Msg({ side = 'in', time, children }: C & { side?: 'in' | 'out'; time?: 
       }`}
     >
       {children}
-      {time && <span className="mt-1 block text-right text-[0.6875rem] text-white/40">{time}</span>}
+      {time && <span className="mt-1 block text-right text-[0.6875rem] text-white/60">{time}</span>}
     </div>
   )
 }
@@ -106,7 +106,7 @@ function SystemNote({ children }: C) {
 }
 
 function Caption({ children }: C) {
-  return <p className="-mt-5 mb-8 text-center text-xs text-white/35">{children}</p>
+  return <p className="-mt-5 mb-8 text-center text-xs text-white/60">{children}</p>
 }
 
 export const caseStudyComponents = {

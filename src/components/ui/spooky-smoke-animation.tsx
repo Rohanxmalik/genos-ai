@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useEffect, useRef } from 'react';
+import { useFinePointer, useIdleAfterLoad, useReducedMotion } from '@/hooks/useMotionPrefs';
 
 // --- FRAGMENT SHADER ---
 const fragmentShaderSource = `#version 300 es
@@ -50,11 +53,16 @@ void main(){gl_Position=position;}`;
   private vs: WebGLShader | null = null;
   private fs: WebGLShader | null = null;
   private buffer: WebGLBuffer | null = null;
+  private uniforms: {
+    resolution: WebGLUniformLocation | null;
+    time: WebGLUniformLocation | null;
+    u_color: WebGLUniformLocation | null;
+  } = { resolution: null, time: null, u_color: null };
   private color: [number, number, number] = [0.5, 0.5, 0.5];
 
-  constructor(canvas: HTMLCanvasElement, fragmentSource: string) {
+  constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, fragmentSource: string) {
     this.canvas = canvas;
-    this.gl = canvas.getContext("webgl2") as WebGL2RenderingContext;
+    this.gl = gl;
     this.setup(fragmentSource);
     this.init();
   }
@@ -63,11 +71,12 @@ void main(){gl_Position=position;}`;
     this.color = newColor;
   }
 
+  // The smoke is soft, so it is drawn at one pixel per CSS pixel; on 2x and 3x screens
+  // this is 4 to 9 times less shader work with no visible difference.
   updateScale() {
-    const dpr = Math.max(1, window.devicePixelRatio);
     const { innerWidth: width, innerHeight: height } = window;
-    this.canvas.width = width * dpr;
-    this.canvas.height = height * dpr;
+    this.canvas.width = width;
+    this.canvas.height = height;
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
   }
 
@@ -115,26 +124,29 @@ void main(){gl_Position=position;}`;
     const position = gl.getAttribLocation(program, "position");
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-    Object.assign(program, {
+    this.uniforms = {
       resolution: gl.getUniformLocation(program, "resolution"),
       time: gl.getUniformLocation(program, "time"),
       u_color: gl.getUniformLocation(program, "u_color"),
-    });
+    };
   }
 
   render(now = 0) {
-    const { gl, program, buffer, canvas } = this;
+    const { gl, program, buffer, canvas, uniforms } = this;
     if (!program || !gl.isProgram(program)) return;
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.uniform2f((program as any).resolution, canvas.width, canvas.height);
-    gl.uniform1f((program as any).time, now * 1e-3);
-    gl.uniform3fv((program as any).u_color, this.color);
+    gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
+    gl.uniform1f(uniforms.time, now * 1e-3);
+    gl.uniform3fv(uniforms.u_color, this.color);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 }
+
+// The shader fades in from grey over its first 10 seconds; a still frame is drawn past that point.
+const STILL_FRAME_MS = 12_000;
 
 // --- UTILITY FUNCTION ---
 const hexToRgb = (hex: string): [number, number, number] | null => {
@@ -157,41 +169,48 @@ export const SmokeBackground: React.FC<SmokeBackgroundProps> = ({
   smokeColor = "#808080"
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const rendererRef = useRef<Renderer | null>(null);
+  const finePointer = useFinePointer();
+  const reducedMotion = useReducedMotion();
+  // Start the shader only after the page has loaded, so it never delays the first paint
+  const idle = useIdleAfterLoad();
+  // Phones and tablets, and anyone who asked for less motion, get one still frame instead of a loop
+  const animate = finePointer && !reducedMotion;
 
   useEffect(() => {
-    if (!canvasRef.current) return;
     const canvas = canvasRef.current;
-    const renderer = new Renderer(canvas, fragmentShaderSource);
-    rendererRef.current = renderer;
+    if (!canvas || !idle) return;
+    const gl = canvas.getContext("webgl2");
+    if (!gl) return; // No WebGL2: the black page background stays, nothing breaks
 
-    const handleResize = () => renderer.updateScale();
+    const renderer = new Renderer(canvas, gl, fragmentShaderSource);
+    const rgbColor = hexToRgb(smokeColor);
+    if (rgbColor) renderer.updateColor(rgbColor);
+
+    let animationFrameId = 0;
+    let startedAt = -1;
+
+    const handleResize = () => {
+      renderer.updateScale();
+      if (!animate) renderer.render(STILL_FRAME_MS);
+    };
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    let animationFrameId: number;
-    const loop = (now: number) => {
-      renderer.render(now);
+    if (animate) {
+      const loop = (now: number) => {
+        if (startedAt < 0) startedAt = now;
+        renderer.render(now - startedAt);
+        animationFrameId = requestAnimationFrame(loop);
+      };
       animationFrameId = requestAnimationFrame(loop);
-    };
-    loop(0);
+    }
 
     return () => {
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animationFrameId);
       renderer.reset();
     };
-  }, []);
-
-  useEffect(() => {
-    const renderer = rendererRef.current;
-    if (renderer) {
-      const rgbColor = hexToRgb(smokeColor);
-      if (rgbColor) {
-        renderer.updateColor(rgbColor);
-      }
-    }
-  }, [smokeColor]);
+  }, [idle, animate, smokeColor]);
 
   return (
     <canvas ref={canvasRef} className="w-full h-full block" />

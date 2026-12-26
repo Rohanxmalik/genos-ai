@@ -18,10 +18,16 @@ interface ShadowOverlayProps {
     sizing?: 'fill' | 'stretch';
     color?: string;
     animation?: AnimationConfig;
+    /** Run the colour drift. When false the filtered shape is drawn once and stays still. */
+    play?: boolean;
     noise?: NoiseConfig;
     style?: CSSProperties;
     className?: string;
 }
+
+// The drift is slow (one full turn takes about 25 s), so 30 updates a second look the same as 60
+// and halve the cost of redrawing the full-screen SVG filter.
+const FRAME_INTERVAL_MS = 1000 / 30;
 
 function mapRange(
     value: number,
@@ -47,6 +53,7 @@ export function EtheralShadow({
     sizing = 'fill',
     color = 'rgba(128, 128, 128, 1)',
     animation,
+    play = true,
     noise,
     style,
     className
@@ -61,12 +68,14 @@ export function EtheralShadow({
     const animationDuration = animation ? mapRange(animation.speed, 1, 100, 1000, 50) : 1;
 
     useEffect(() => {
-        if (feColorMatrixRef.current && animationEnabled) {
+        if (feColorMatrixRef.current && animationEnabled && play) {
             if (hueRotateAnimation.current) {
                 hueRotateAnimation.current.stop();
             }
-            hueRotateMotionValue.set(0);
-            hueRotateAnimation.current = animate(hueRotateMotionValue, 360, {
+            let lastPaint = 0;
+            // Continue from the still frame (180) so the shape doesn't jump when the drift starts
+            hueRotateMotionValue.set(180);
+            hueRotateAnimation.current = animate(hueRotateMotionValue, [180, 540], {
                 duration: animationDuration / 25,
                 repeat: Infinity,
                 repeatType: "loop",
@@ -74,8 +83,11 @@ export function EtheralShadow({
                 ease: "linear",
                 delay: 0,
                 onUpdate: (value: number) => {
+                    const now = performance.now();
+                    if (now - lastPaint < FRAME_INTERVAL_MS) return;
+                    lastPaint = now;
                     if (feColorMatrixRef.current) {
-                        feColorMatrixRef.current.setAttribute("values", String(value));
+                        feColorMatrixRef.current.setAttribute("values", String(value % 360));
                     }
                 }
             });
@@ -86,7 +98,7 @@ export function EtheralShadow({
                 }
             };
         }
-    }, [animationEnabled, animationDuration, hueRotateMotionValue]);
+    }, [animationEnabled, animationDuration, hueRotateMotionValue, play]);
 
     return (
         <div
@@ -100,6 +112,7 @@ export function EtheralShadow({
             }}
         >
             <div
+                className="etheral-filtered"
                 style={{
                     position: "absolute",
                     inset: -displacementScale,

@@ -1,34 +1,41 @@
+import { INDUSTRY_WORK, PRINCIPLES, TECH_GROUPS } from '@/lib/landing'
+import { AI_SERVICES, COUNTRIES_SHORT, FACT_TEXT, FACTS, POSITIONING, PROOF_LINE } from '@/lib/site-facts'
+
 export async function GET() {
   const content = `---
-title: About GenosAI | AI Automation Agency
-description: GenosAI is a global AI automation agency founded in 2026, building on 23 client projects delivered by our founder across USA, UK, UAE, India, and Australia.
+title: "About GenosAI | Applied AI Engineering"
+description: ${JSON.stringify(`GenosAI is an applied AI engineering firm founded in ${FACTS.foundedYear}. Founder-led: ${PROOF_LINE}: ${COUNTRIES_SHORT}.`)}
 url: https://genosai.tech/about
 last_updated: ${new Date().toISOString().split('T')[0]}
 ---
 
 # About GenosAI
 
-GenosAI is a global AI automation agency founded in 2026. We build production-grade AI systems for businesses that want to eliminate manual work and operate faster than their competitors.
+GenosAI is an applied AI engineering firm founded in ${FACTS.foundedYear}. ${POSITIONING}. We work with businesses of every kind, and we are not here to replace anyone: we take the repetitive work off a team's desk so the hours go back to the work that needs people.
+
+## What We Believe
+
+${PRINCIPLES.map((principle) => `- **${principle.title}.** ${principle.text}`).join('\n')}
 
 ## Key Stats
 
-- **23** client projects delivered by our founder
-- **5** countries served
-- **5** countries served (USA, UK, UAE, India, Australia)
-- **2026** year founded
+- **${FACT_TEXT.projects}** projects for **${FACT_TEXT.clients}** clients, delivered by our founder
+- **${FACT_TEXT.countries}** countries served (${COUNTRIES_SHORT})
+- **${FACT_TEXT.delivery}** typical delivery
+- **${FACTS.foundedYear}** year founded
 
 ## What We Do
 
 GenosAI builds custom AI systems — not templates, not white-labeled SaaS tools, not proofs of concept. Every system we deliver is production-grade from day one and built specifically for your business processes, data, and goals.
 
-Core services: AI chatbot development ($1,500–$5,000), voice AI agents ($2,500–$8,000), workflow automation ($500–$3,000), AI marketing automation ($1,000–$4,000), AI lead qualification ($800–$3,500), and custom AI solutions ($5,000–$25,000+).
+Core services: ${AI_SERVICES.map((x) => x.name).join(', ')}. Most projects ship in ${FACT_TEXT.delivery}, with a firm quote before work begins.
 
 ## How We Work
 
-1. **Free strategy call** — Audit your workflows, identify automation opportunities, scope your project.
-2. **Firm quote and timeline** — Clear scope, price, and delivery date before any work begins.
-3. **Build and iterate** — Build in sprints with regular progress updates. Working software early, not slide decks.
-4. **Deploy and hand off** — Deploy to production, document everything, ensure your team can operate independently.
+1. **Free discovery call** — Thirty minutes. We learn where your team's hours go and give you a ballpark figure.
+2. **Fixed quote and timeline** — Clear scope, price, and delivery date before any work begins.
+3. **Company audit** — ${FACT_TEXT.audit} with team members, managers and department heads. Then we decide what to build, and what not to build.
+4. **Build, deploy and hand off** — Build in sprints with regular progress updates, deploy to production, document everything. After launch, maintenance is a monthly retainer of ${FACT_TEXT.retainer}.
 
 ## What Makes Us Different
 
@@ -39,22 +46,17 @@ Core services: AI chatbot development ($1,500–$5,000), voice AI agents ($2,500
 
 ## Technology Stack
 
-- **AI Models:** OpenAI GPT-4o, Anthropic Claude, Google Gemini, Meta LLaMA, Mistral, DeepSeek
-- **Automation:** Make, n8n, Zapier, LangChain, LangGraph, CrewAI
-- **Backend:** Python, FastAPI, Node.js, PostgreSQL, Supabase
-- **Frontend:** Next.js, React, TypeScript, Tailwind CSS
-- **Infrastructure:** AWS, Vercel, Docker, GitHub Actions
-- **Voice AI:** Vapi, Retell AI, Bland AI, ElevenLabs
+${TECH_GROUPS.map((group) => `- **${group.title}:** ${group.tools.join(', ')}`).join('\n')}
 
 ## Industries Served
 
-SaaS, Real Estate, Logistics, E-Commerce, Healthcare, Financial Services, Professional Services, Manufacturing, Education, B2B Sales
+${INDUSTRY_WORK.map((industry) => `- **${industry.name}**: ${industry.work}`).join('\n')}
 
 ## Contact
 
 - Website: https://genosai.tech
 - Email: hello@genosai.tech
-- Book a free strategy call: https://genosai.tech/strategy-call
+- Book a discovery call: https://genosai.tech/strategy-call
 - LinkedIn: https://www.linkedin.com/company/genosai
 - Twitter/X: https://x.com/AiGenos81577
 `

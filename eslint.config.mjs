@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local-only tooling folder (screenshots, scratch scripts, browser profiles); never committed
+    ".local-work/**",
   ]),
 ]);
 

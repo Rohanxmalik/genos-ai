@@ -2,8 +2,6 @@ type Props = { tag: string }
 
 export function TagPill({ tag }: Props) {
   return (
-    <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-white/10 text-xs text-white/50 uppercase tracking-wide">
-      {tag}
-    </span>
+    <span className="c3-mono inline-flex items-center rounded-[4px] border border-white/15 px-2.5 py-1.5 text-white/70">{tag}</span>
   )
 }

@@ -2,8 +2,29 @@
 
 import { useRef, useState, useMemo, useCallback, useEffect } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
-import DottedMap from "dotted-map";
 import Image from "next/image";
+import { useReducedMotion } from "@/hooks/useMotionPrefs";
+
+/* City positions in the overlay's 800x400 viewBox, matching public/images/world-map.svg.
+   dotted-map draws Mercator on the WGS84 ellipsoid over lng -168..168 and lat -56..71 into a
+   198x100 box; the image is shown with object-cover, which scales it to 800 wide and cuts
+   about 2 units off the top and bottom. (A plain lat/lng formula put Sydney in north Queensland.) */
+const E = 0.0818191908426215; // WGS84 eccentricity
+const mercY = (lat: number) => {
+  const phi = (lat * Math.PI) / 180;
+  const s = E * Math.sin(phi);
+  return Math.log(Math.tan(Math.PI / 4 + phi / 2) * ((1 - s) / (1 + s)) ** (E / 2));
+};
+const TOP = mercY(71);
+const SPAN = TOP - mercY(-56);
+const SCALE = 800 / 198;
+const CROP = (100 * SCALE - 400) / 2;
+
+function projectPoint(lat: number, lng: number): { x: number; y: number } {
+  const x = (198 * (lng + 168)) / 336; // 198x100 map space
+  const y = (100 * (TOP - mercY(lat))) / SPAN;
+  return { x: x * SCALE, y: y * SCALE - CROP };
+}
 
 interface MapProps {
   dots?: Array<{
@@ -21,50 +42,39 @@ export function WorldMap({
 }: MapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { once: false, amount: 0.4 });
+  const reducedMotion = useReducedMotion();
   const [hoveredPoint, setHoveredPoint] = useState<{ label: string; x: number; y: number } | null>(null);
-  const [phase, setPhase] = useState<"idle" | "drawing" | "done">("idle");
+  const [animPhase, setPhase] = useState<"idle" | "drawing" | "done">("idle");
   const [animKey, setAnimKey] = useState(0);
 
-  // Reset animation every time the section scrolls into view
+  // Reset the animation every time the section scrolls into view
+  const [wasInView, setWasInView] = useState(isInView);
+  if (isInView !== wasInView) {
+    setWasInView(isInView);
+    setPhase("idle");
+    if (isInView) setAnimKey((k) => k + 1);
+  }
+
   useEffect(() => {
-    if (isInView) {
-      setPhase("idle");
-      setAnimKey((k) => k + 1);
-      // Small delay so framer-motion picks up the new key before we start
-      const t = setTimeout(() => setPhase("drawing"), 20);
-      return () => clearTimeout(t);
-    } else {
-      setPhase("idle");
-    }
-  }, [isInView]);
+    if (!isInView) return;
+    // Small delay so framer-motion picks up the new key before we start
+    const t = setTimeout(() => setPhase("drawing"), 20);
+    return () => clearTimeout(t);
+  }, [isInView, animKey]);
 
-  const map = useMemo(
-    () => new DottedMap({ height: 100, grid: "diagonal" }),
-    []
-  );
+  // Visitors who prefer less motion see the finished map straight away
+  const phase = reducedMotion ? "done" : animPhase;
 
-  const svgMap = useMemo(
-    () => map.getSVG({
-      radius: 0.22,
-      color: "#FFFF7F40",
-      shape: "circle",
-      backgroundColor: "black",
-    }),
-    [map]
-  );
-
-  const projectPoint = useCallback((lat: number, lng: number) => {
-    const x = (lng + 180) * (800 / 360);
-    const y = (90 - lat) * (400 / 180);
-    return { x, y };
-  }, []);
-
+  // Arc height grows with distance, so short hops (Dubai to Abu Dhabi) stay small
+  // instead of shooting up into thin spikes
   const createCurvedPath = useCallback((
     start: { x: number; y: number },
     end: { x: number; y: number }
   ) => {
     const midX = (start.x + end.x) / 2;
-    const midY = Math.min(start.y, end.y) - 50;
+    const distance = Math.hypot(end.x - start.x, end.y - start.y);
+    const lift = Math.min(60, Math.max(3, distance * 0.35));
+    const midY = Math.min(start.y, end.y) - lift;
     return `M ${start.x} ${start.y} Q ${midX} ${midY} ${end.x} ${end.y}`;
   }, []);
 
@@ -82,7 +92,7 @@ export function WorldMap({
       ...projectPoint(first.start.lat, first.start.lng),
       label: first.start.label || originLabel,
     };
-  }, [dots, projectPoint, originLabel]);
+  }, [dots, originLabel]);
 
   // Destination points only (exclude origin)
   const destinationPoints = useMemo(() => {
@@ -102,27 +112,34 @@ export function WorldMap({
       }
     });
     return Array.from(seen.values());
-  }, [dots, projectPoint]);
+  }, [dots]);
 
   const handleLastLineFadeComplete = useCallback(() => {
     setPhase("done");
   }, []);
 
   return (
-    <div ref={containerRef} className="w-full aspect-[2/1] md:aspect-[2.5/1] lg:aspect-[2/1] bg-transparent rounded-lg relative font-sans overflow-hidden">
+    <div
+      ref={containerRef}
+      role="img"
+      aria-label="Map of the markets GenosAI serves: India, the UAE, the UK, the USA and Australia"
+      className="w-full aspect-[2/1] md:aspect-[2.5/1] lg:aspect-[2/1] bg-transparent rounded-lg relative font-sans overflow-hidden"
+    >
+      {/* Static file built by scripts/generate-world-map.mjs, loaded only when it scrolls near */}
       <Image
-        src={`data:image/svg+xml;utf8,${encodeURIComponent(svgMap)}`}
+        src="/images/world-map.svg"
         className="h-full w-full [mask-image:linear-gradient(to_bottom,transparent,white_10%,white_90%,transparent)] pointer-events-none select-none object-cover"
-        alt="world map"
-        height="495"
-        width="1056"
+        alt=""
+        height={533}
+        width={1056}
         draggable={false}
-        priority
+        loading="lazy"
+        unoptimized
       />
       <svg
         viewBox="0 0 800 400"
         className="w-full h-full absolute inset-0 pointer-events-auto select-none"
-        preserveAspectRatio="xMidYMid meet"
+        preserveAspectRatio="xMidYMid slice"
       >
         <defs>
           <linearGradient id="path-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -170,16 +187,19 @@ export function WorldMap({
               r="4"
               fill="#FFFFFF"
             />
-            {/* Pulse ring 1 */}
-            <circle cx={origin.x} cy={origin.y} r="4" fill="none" stroke="#FFFFFF" strokeWidth="1">
-              <animate attributeName="r" from="4" to="18" dur="2s" repeatCount="indefinite" />
-              <animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite" />
-            </circle>
-            {/* Pulse ring 2 (offset) */}
-            <circle cx={origin.x} cy={origin.y} r="4" fill="none" stroke="#FFFFFF" strokeWidth="0.5">
-              <animate attributeName="r" from="4" to="25" dur="2s" begin="1s" repeatCount="indefinite" />
-              <animate attributeName="opacity" from="0.4" to="0" dur="2s" begin="1s" repeatCount="indefinite" />
-            </circle>
+            {/* Pulse rings (CSS can't stop SMIL animations, so they are left out for reduced motion) */}
+            {!reducedMotion && (
+              <>
+                <circle cx={origin.x} cy={origin.y} r="4" fill="none" stroke="#FFFFFF" strokeWidth="1">
+                  <animate attributeName="r" from="4" to="18" dur="2s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite" />
+                </circle>
+                <circle cx={origin.x} cy={origin.y} r="4" fill="none" stroke="#FFFFFF" strokeWidth="0.5">
+                  <animate attributeName="r" from="4" to="25" dur="2s" begin="1s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" from="0.4" to="0" dur="2s" begin="1s" repeatCount="indefinite" />
+                </circle>
+              </>
+            )}
             {/* Hover target */}
             <circle
               cx={origin.x}
@@ -233,7 +253,7 @@ export function WorldMap({
         {phase === "done" && destinationPoints.map((point, i) => (
           <motion.g
             key={`point-${animKey}-${i}`}
-            initial={{ opacity: 0, scale: 0 }}
+            initial={reducedMotion ? false : { opacity: 0, scale: 0 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{
               duration: 0.25,
@@ -262,17 +282,19 @@ export function WorldMap({
               className="pointer-events-none"
             />
             {/* Pulse */}
-            <circle
-              cx={point.x}
-              cy={point.y}
-              r="3"
-              fill={lineColor}
-              opacity="0.4"
-              className="pointer-events-none"
-            >
-              <animate attributeName="r" from="3" to="10" dur="2s" repeatCount="indefinite" />
-              <animate attributeName="opacity" from="0.4" to="0" dur="2s" repeatCount="indefinite" />
-            </circle>
+            {!reducedMotion && (
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r="3"
+                fill={lineColor}
+                opacity="0.4"
+                className="pointer-events-none"
+              >
+                <animate attributeName="r" from="3" to="10" dur="2s" repeatCount="indefinite" />
+                <animate attributeName="opacity" from="0.4" to="0" dur="2s" repeatCount="indefinite" />
+              </circle>
+            )}
           </motion.g>
         ))}
 

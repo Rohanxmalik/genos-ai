@@ -1,17 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { EtheralShadow } from '@/components/ui/etheral-shadow';
+import { useFinePointer, useIdleAfterLoad, useReducedMotion } from '@/hooks/useMotionPrefs';
 
 export function EtheralShadowBg() {
-    const [isTouch, setIsTouch] = useState(false);
-
-    useEffect(() => {
-        setIsTouch(window.matchMedia('(pointer: coarse)').matches);
-    }, []);
+    const finePointer = useFinePointer();
+    const reducedMotion = useReducedMotion();
+    const idle = useIdleAfterLoad();
 
     return (
         <div
+            aria-hidden="true"
             style={{
                 position: 'fixed',
                 inset: 0,
@@ -20,9 +19,12 @@ export function EtheralShadowBg() {
                 overflow: 'hidden',
             }}
         >
+            {/* The filter is drawn from the first paint on mouse devices (CSS drops it on touch screens);
+                the slow colour drift only starts once the page has loaded. */}
             <EtheralShadow
                 color="rgba(26, 16, 48, 1)"
-                animation={isTouch ? undefined : { scale: 60, speed: 40 }}
+                animation={{ scale: 60, speed: 40 }}
+                play={finePointer && !reducedMotion && idle}
                 noise={{ opacity: 0.6, scale: 1 }}
                 sizing="fill"
             />

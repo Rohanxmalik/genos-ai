@@ -1,19 +1,22 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { getAllCaseStudies, resolveCaseStudyCover } from '@/lib/case-studies/case-studies'
-import CardStack, { type StackCard } from '@/components/ui/card-stack'
+import { getAllCaseStudies } from '@/lib/case-studies/case-studies'
+import { OG_IMAGE, SITE_URL } from '@/lib/site-facts'
+import { CardMotion } from '@/components/motion/CardMotion'
+import { CaseCard } from '@/components/site/CaseCard'
+import { CtaBand, Page, PageHead } from '@/components/site/Page'
 
 export const metadata: Metadata = {
   title: 'Client Case Studies',
   description:
     'How GenosAI builds AI systems for real businesses: WhatsApp operations agents, AI sales engines, deal sourcing, due diligence and edge computer vision.',
-  alternates: { canonical: 'https://genosai.tech/case-studies' },
+  alternates: { canonical: `${SITE_URL}/case-studies` },
   openGraph: {
     title: 'Client Case Studies | GenosAI',
     description:
       'How GenosAI builds AI systems for real businesses, from WhatsApp operations agents to edge computer vision.',
-    url: 'https://genosai.tech/case-studies',
+    url: `${SITE_URL}/case-studies`,
     type: 'website',
+    images: [OG_IMAGE],
   },
 }
 
@@ -23,27 +26,16 @@ const collectionSchema = {
   name: 'GenosAI Client Case Studies',
   description:
     'How GenosAI builds AI systems for real businesses: operations agents, sales engines, deal sourcing, due diligence and edge computer vision.',
-  url: 'https://genosai.tech/case-studies',
+  url: `${SITE_URL}/case-studies`,
   publisher: {
     '@type': 'Organization',
     name: 'GenosAI',
-    url: 'https://genosai.tech',
+    url: SITE_URL,
   },
 }
 
 export default function CaseStudiesPage() {
   const caseStudies = getAllCaseStudies()
-
-  const stackCards: StackCard[] = caseStudies.map((study) => ({
-    id: study.slug,
-    src: resolveCaseStudyCover(study.slug) ?? '',
-    alt: study.seoTitle,
-    title: study.title,
-    description: study.description,
-    href: `/case-studies/${study.slug}`,
-    meta: `${study.industry} · ${study.readTime} read`,
-    tags: study.tags,
-  }))
 
   return (
     <>
@@ -51,53 +43,37 @@ export default function CaseStudiesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
       />
-      <main className="min-h-screen bg-bg-dark text-text-on-dark px-6 py-24 max-w-4xl mx-auto">
-        <nav className="text-sm text-white/40 mb-8">
-          <Link href="/" className="hover:text-white/70 transition-colors">
-            Home
-          </Link>
-          <span className="mx-2">/</span>
-          <span className="text-white/70">Client Case Studies</span>
-        </nav>
-
-        <h1 className="text-4xl md:text-5xl font-display mb-6">Client case studies</h1>
-
-        <p className="text-white/60 text-lg mb-8 sm:mb-16 max-w-2xl">
-          What we built, how it works and what changed, for clients in construction, real estate,
-          investment and warehouse operations. Client names are withheld.
-        </p>
+      <Page>
+        <PageHead
+          crumbs={[{ label: 'Case studies' }]}
+          kicker={
+            <>
+              <span>{String(caseStudies.length).padStart(2, '0')}</span> Published case studies
+            </>
+          }
+          title={
+            <>
+              Five systems. <em>Every number is on the page.</em>
+            </>
+          }
+          lede="What we built, how it works and what it measured, for clients in construction, real estate, investment and warehouse operations. Each study says where its numbers come from. Client names are withheld."
+        />
 
         {caseStudies.length === 0 ? (
-          <p className="text-white/40">No case studies published yet.</p>
+          <p className="c3-lede">No case studies published yet.</p>
         ) : (
-          <section className="py-4 sm:py-12 mb-6 sm:mb-16">
-            <CardStack cards={stackCards} />
-          </section>
+          <ul className="c3-cases" aria-label="All case studies">
+            {/* the first row holds two cards, the rows after it three */}
+            {caseStudies.map((study, i) => (
+              <CardMotion key={study.slug} className="c3-case-item" index={i} column={i < 2 ? i : (i - 2) % 3}>
+                <CaseCard study={study} as="h2" />
+              </CardMotion>
+            ))}
+          </ul>
         )}
 
-        <div className="border border-white/10 rounded-xl p-8 text-center mt-20">
-          <h2 className="text-2xl font-display mb-3">Want results like these?</h2>
-          <p className="text-white/50 mb-6">
-            Book a free strategy call. We audit your workflows, identify
-            automation opportunities, and give you a transparent quote — no
-            commitment required.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/strategy-call"
-              className="inline-block bg-white text-black px-8 py-3 rounded-full font-semibold hover:bg-white/90 transition-colors"
-            >
-              Book Free Strategy Call
-            </Link>
-            <Link
-              href="/services"
-              className="inline-block border border-white/20 text-white px-8 py-3 rounded-full font-semibold hover:border-white/40 transition-colors"
-            >
-              View Services
-            </Link>
-          </div>
-        </div>
-      </main>
+        <CtaBand secondary={{ label: 'See the services', href: '/services' }} />
+      </Page>
     </>
   )
 }

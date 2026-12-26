@@ -1,0 +1,307 @@
+/* /faq: topic filter and search on the left, every question grouped by topic on the right.
+   Classes here are prefixed c3-fq-; the question rows themselves are the site's c3-faq-list. */
+
+.c3-fq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 5vw, 80px);
+  margin-top: clamp(40px, 5.4vw, 72px);
+  padding-top: clamp(28px, 3.4vw, 44px);
+  border-top: 1px solid var(--c3-faint);
+}
+
+/* ── the controls ───────────────────────────────────────────────────────────────────────── */
+
+.c3-fq-side {
+  display: grid;
+  gap: 22px;
+}
+
+.c3-fq-search {
+  display: grid;
+  gap: 10px;
+}
+
+.c3-fq-search > .c3-mono {
+  color: var(--c3-mute);
+  display: block;
+}
+
+.c3-fq-field {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--c3-faint);
+  border-radius: 6px;
+  background: #101014;
+  transition: border-color 0.2s;
+}
+
+.c3-fq-field:focus-within {
+  border-color: #c8f250;
+}
+
+.c3-fq-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 0;
+  background: none;
+  color: var(--c3-ink);
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+}
+
+.c3-fq-field input::placeholder {
+  color: rgba(236, 235, 230, 0.6);
+}
+
+/* the browser's own clear cross is replaced by the "Clear" button */
+.c3-fq-field input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.c3-fq-field button {
+  margin-right: 6px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--c3-mute);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.c3-fq-field button:hover,
+.c3-fq-field button:focus-visible {
+  color: var(--c3-ink);
+}
+
+.c3-fq-filters {
+  display: grid;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-fq-filters button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 0;
+  border: 0;
+  border-bottom: 1px solid var(--c3-faint);
+  background: none;
+  color: var(--c3-mute);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+
+.c3-fq-filters button span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* a small marker that fills in when the topic is the one shown */
+.c3-fq-filters button span::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: 1px solid rgba(236, 235, 230, 0.6);
+  border-radius: 50%;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+
+.c3-fq-filters button b {
+  font-weight: 400;
+  color: rgba(236, 235, 230, 0.6);
+}
+
+.c3-fq-filters button:hover,
+.c3-fq-filters button:focus-visible {
+  color: var(--c3-ink);
+}
+
+.c3-fq-filters button[aria-pressed='true'] {
+  color: var(--c3-ink);
+}
+
+.c3-fq-filters button[aria-pressed='true'] span::before {
+  border-color: #c8f250;
+  background: #c8f250;
+}
+
+.c3-fq-filters button[aria-pressed='true'] b {
+  color: #c8f250;
+}
+
+.c3-fq-count {
+  margin: 0;
+  color: rgba(236, 235, 230, 0.6);
+}
+
+.c3-fq-field button:focus-visible,
+.c3-fq-filters button:focus-visible,
+.c3-fq-systems a:focus-visible,
+.c3-fq-empty a:focus-visible,
+.c3-fq .c3-faq-list button:focus-visible {
+  outline: 2px solid #c8f250;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ── the questions ──────────────────────────────────────────────────────────────────────── */
+
+.c3-fq-group + .c3-fq-group {
+  margin-top: clamp(36px, 4.4vw, 60px);
+}
+
+.c3-fq-group h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 14px;
+  font-weight: 400;
+  color: var(--c3-ink);
+}
+
+.c3-fq-group h2 b {
+  font-weight: 400;
+  color: rgba(236, 235, 230, 0.6);
+}
+
+.c3-fq-empty {
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid var(--c3-faint);
+  border-radius: 10px;
+  background: #101014;
+}
+
+.c3-fq-empty p {
+  margin: 0;
+  color: var(--c3-mute);
+  line-height: 1.55;
+}
+
+.c3-fq-empty .c3-fq-empty-title {
+  margin-bottom: 8px;
+  font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--c3-ink);
+  overflow-wrap: anywhere;
+}
+
+.c3-fq-empty a {
+  color: var(--c3-ink);
+  text-decoration: underline;
+  text-decoration-color: #c8f250;
+  text-underline-offset: 3px;
+}
+
+.c3-fq-empty .c3-ghost {
+  margin-top: 20px;
+  background: none;
+  color: var(--c3-ink);
+  cursor: pointer;
+}
+
+/* ── questions that live on the service pages ───────────────────────────────────────────── */
+
+.c3-fq-systems {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(18px, 2.6vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-fq-systems a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--c3-faint);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.c3-fq-systems a .c3-mono {
+  font-weight: 400;
+  color: rgba(236, 235, 230, 0.6);
+  white-space: nowrap;
+}
+
+.c3-fq-systems a svg {
+  color: var(--c3-mute);
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.25s;
+}
+
+.c3-fq-systems a:hover svg,
+.c3-fq-systems a:focus-visible svg {
+  color: #c8f250;
+  transform: translateX(4px);
+}
+
+/* ── layout by screen size ──────────────────────────────────────────────────────────────── */
+
+/* wide screens: the controls stay beside the list while it scrolls */
+@media (min-width: 1081px) and (min-height: 620px) {
+  .c3-fq-side {
+    position: sticky;
+    top: 112px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .c3-fq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* the topics become a row of pills above the list */
+  .c3-fq-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 0;
+  }
+
+  .c3-fq-filters button {
+    gap: 10px;
+    padding: 10px 13px;
+    border: 1px solid var(--c3-faint);
+    border-radius: 999px;
+  }
+
+  .c3-fq-filters button[aria-pressed='true'] {
+    border-color: rgba(200, 242, 80, 0.55);
+  }
+}
+
+@media (max-width: 680px) {
+  .c3-fq-systems {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c3-fq .c3-faq-panel p {
+    padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c3-fq-filters button,
+  .c3-fq-systems a svg {
+    transition: none;
+  }
+}

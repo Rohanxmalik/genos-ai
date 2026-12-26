@@ -1,0 +1,303 @@
+/* Motion for the case-study and blog pages, and for the title block every inner page shares.
+   The patterns come from 21st.dev (text reveal, scroll reveal image, tilt card, count up, scroll
+   progress, scroll spy); the code is ours.
+   House rules: the page is complete without scripting; only transform, translate, opacity and
+   clip-path move, so nothing shifts the layout; and a visitor who asks for less motion gets none. */
+
+/* ── The title block: label, headline, lead and what follows arrive in turn ─────────────── */
+
+/* Entrances begin dim, not invisible: the words are on screen from the first frame, so the
+   largest text on the page is never held back, and they brighten as they settle. */
+@keyframes mo-rise {
+  from {
+    opacity: 0.4;
+    translate: 0 16px;
+  }
+}
+
+@keyframes mo-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the headline is uncovered from its first line down while it settles upward */
+@keyframes mo-title {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.3em;
+  }
+
+  to {
+    /* wider than the box, so ascenders and descenders are never cut */
+    clip-path: inset(-0.3em -0.2em -0.4em -0.2em);
+    translate: 0 0;
+  }
+}
+
+.c3-pagehead.mo-head > nav {
+  animation: mo-fade 0.8s ease backwards;
+}
+
+.c3-pagehead.mo-head > .c3-kicker {
+  animation: mo-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.c3-pagehead.mo-head > .c3-h1p {
+  animation: mo-title 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.04s backwards;
+}
+
+.c3-pagehead.mo-head > .c3-lede {
+  animation: mo-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.14s backwards;
+}
+
+.c3-pagehead.mo-head > .c3-lede ~ * {
+  animation: mo-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.22s backwards;
+}
+
+/* ── The cover of an article or case study: wiped open while the picture settles ────────── */
+
+@keyframes mo-wipe {
+  from {
+    clip-path: inset(0 0 100% 0 round 16px);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 16px);
+  }
+}
+
+@keyframes mo-settle {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+.mo-cover {
+  animation: mo-wipe 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+}
+
+.mo-cover img {
+  animation: mo-settle 2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+}
+
+/* ── Cards on the two index pages ───────────────────────────────────────────────────────── */
+
+@keyframes mo-card {
+  from {
+    opacity: 0.4;
+    translate: 0 28px;
+  }
+}
+
+/* Cards on screen at arrival come in one after another, with no script involved. */
+.mo-card {
+  animation: mo-card 0.95s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--mo-i, 0) * 70ms + 160ms);
+}
+
+/* Cards further down are held back by the script (only once it knows they are off screen)
+   and released as they scroll into view. */
+.mo-card.mo-wait {
+  animation: none;
+  opacity: 0;
+  translate: 0 28px;
+}
+
+.mo-card.mo-wait.mo-in {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 1s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--mo-col, 0) * 90ms);
+}
+
+/* A card leans a few degrees toward the pointer. Mouse only: touch has no hover to lean to. */
+@media (hover: hover) and (pointer: fine) {
+  .mo-tilt {
+    perspective: 1100px;
+  }
+
+  .mo-tilt > * {
+    transform: rotateX(var(--mo-rx, 0deg)) rotateY(var(--mo-ry, 0deg));
+    transition:
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.3s;
+  }
+
+  /* while the pointer is over the card it follows closely; on leaving it eases back */
+  .mo-tilt.is-over > * {
+    transition-duration: 0.14s, 0.3s;
+  }
+}
+
+/* an article card's cover drifts closer while the card is hovered or focused */
+.mo-zoom img {
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3-spot:hover .mo-zoom img,
+.c3-spot:focus-within .mo-zoom img {
+  transform: scale(1.06);
+}
+
+/* ── Reading progress: a hairline along the top edge of an article ──────────────────────── */
+
+.mo-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 110;
+  height: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.mo-progress.is-on {
+  opacity: 1;
+}
+
+.mo-progress i {
+  display: block;
+  height: 100%;
+  background: #c8f250;
+  transform: scaleX(var(--mo-p, 0));
+  transform-origin: 0 50%;
+}
+
+/* ── The sections of a long read, beside the text on wide screens ───────────────────────── */
+
+.mo-rail {
+  position: fixed;
+  top: 50%;
+  /* the reading column is 880px wide and centred */
+  left: calc(50% + 440px + 44px);
+  z-index: 5;
+  display: none;
+  width: min(230px, calc(50vw - 440px - 72px));
+  translate: 0 -50%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+
+.mo-rail.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.4s,
+    visibility 0s;
+}
+
+@media (min-width: 1360px) {
+  .mo-rail {
+    display: block;
+  }
+}
+
+.mo-rail p {
+  margin: 0 0 14px;
+  color: var(--c3-mute);
+}
+
+.mo-rail ol {
+  display: grid;
+  /* a long read has more sections than the screen has room for: the list scrolls inside itself */
+  max-height: calc(100svh - 230px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  list-style: none;
+  border-left: 1px solid var(--c3-faint);
+}
+
+.mo-rail ol::-webkit-scrollbar {
+  display: none;
+}
+
+.mo-rail a {
+  /* a long heading takes a second line, then ends in an ellipsis */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 3px 0 3px -1px;
+  padding: 2px 0 2px 14px;
+  overflow: hidden;
+  border-left: 1px solid transparent;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--c3-mute);
+  transition:
+    color 0.25s,
+    border-color 0.25s,
+    padding-left 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mo-rail a:hover {
+  color: var(--c3-ink);
+}
+
+.mo-rail a:focus-visible {
+  outline: 2px solid #c8f250;
+  outline-offset: -2px;
+}
+
+.mo-rail a[aria-current] {
+  padding-left: 20px;
+  border-left-color: #c8f250;
+  color: var(--c3-ink);
+}
+
+/* on paper nothing is held back */
+@media print {
+  .mo-card.mo-wait {
+    opacity: 1;
+    translate: none;
+  }
+
+  .mo-progress,
+  .mo-rail {
+    display: none;
+  }
+}
+
+/* ── Less motion: everything above stands still ─────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .c3-pagehead.mo-head > *,
+  .mo-cover,
+  .mo-cover img,
+  .mo-card {
+    animation: none;
+  }
+
+  .mo-card.mo-wait {
+    opacity: 1;
+    translate: none;
+  }
+
+  .mo-tilt > * {
+    transform: none;
+  }
+
+  .mo-zoom img,
+  .c3-spot:hover .mo-zoom img,
+  .c3-spot:focus-within .mo-zoom img {
+    transform: none;
+    transition: none;
+  }
+
+  .mo-progress {
+    display: none;
+  }
+
+  .mo-rail,
+  .mo-rail a {
+    transition: none;
+  }
+}

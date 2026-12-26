@@ -43,3 +43,13 @@ export function getPostBySlug(slug: string): Post | null {
 export function getPostSlugs(): string[] {
   return readAllPosts().map((p) => p.slug)
 }
+
+// Cover images live in public/blog/<slug>.webp (or png/jpg). Returns null when a post has none yet.
+export function resolveBlogCover(slug: string): string | null {
+  const exts = ['webp', 'png', 'jpg', 'jpeg']
+  for (const ext of exts) {
+    const p = path.join(process.cwd(), 'public', 'blog', `${slug}.${ext}`)
+    if (fs.existsSync(p)) return `/blog/${slug}.${ext}`
+  }
+  return null
+}

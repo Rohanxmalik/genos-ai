@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next'
+import { SITE_URL } from '@/lib/site-facts'
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: '*', allow: '/', disallow: ['/videos/'] },
+      { userAgent: '*', allow: '/' },
       { userAgent: 'GPTBot', allow: '/' },
       { userAgent: 'ChatGPT-User', allow: '/' },
       { userAgent: 'ClaudeBot', allow: '/' },
@@ -14,6 +15,6 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: 'Omgilibot', allow: '/' },
       { userAgent: 'YouBot', allow: '/' },
     ],
-    sitemap: 'https://genosai.tech/sitemap.xml',
+    sitemap: `${SITE_URL}/sitemap.xml`,
   }
 }

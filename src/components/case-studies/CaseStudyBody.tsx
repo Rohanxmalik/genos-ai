@@ -16,7 +16,7 @@ export function CaseStudyBody({ content }: Props) {
             remarkPlugins: [remarkGfm],
             rehypePlugins: [
               rehypeSlug,
-              [rehypeAutolinkHeadings, { behavior: 'wrap' }],
+              [rehypeAutolinkHeadings, { behavior: 'wrap', properties: { className: ['heading-anchor'] } }],
             ],
           },
         }}

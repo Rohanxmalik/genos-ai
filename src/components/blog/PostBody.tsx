@@ -4,22 +4,30 @@ import rehypeSlug from 'rehype-slug'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 
 type C = { children?: React.ReactNode }
-type A = { href?: string; children?: React.ReactNode }
+type H = { children?: React.ReactNode; id?: string }
+type A = { href?: string; children?: React.ReactNode; className?: string }
 type Code = { children?: React.ReactNode; className?: string }
 
 export const postComponents = {
-  h2: ({ children }: C) => (
-    <h2 className="font-display text-3xl md:text-4xl mt-12 mb-4 text-white">
+  // Keep the id that rehype-slug adds, so the heading links (#section) and deep links work.
+  // scroll-mt keeps the heading clear of the fixed header after the jump.
+  h2: ({ children, id }: H) => (
+    <h2 id={id} className="font-display text-3xl md:text-4xl mt-12 mb-4 text-white scroll-mt-28">
       {children}
     </h2>
   ),
-  h3: ({ children }: C) => (
-    <h3 className="font-display text-2xl mt-8 mb-3 text-white">{children}</h3>
+  h3: ({ children, id }: H) => (
+    <h3 id={id} className="font-display text-2xl mt-8 mb-3 text-white scroll-mt-28">{children}</h3>
   ),
   p: ({ children }: C) => (
     <p className="text-white/80 leading-relaxed mb-5">{children}</p>
   ),
-  a: ({ href, children }: A) => (
+  a: ({ href, children, className }: A) =>
+    className?.includes('heading-anchor') ? (
+      <a href={href} className="heading-anchor text-inherit no-underline hover:text-white/85 transition-colors">
+        {children}
+      </a>
+    ) : (
     <a
       href={href}
       className="text-white underline decoration-white/30 hover:decoration-white/80 underline-offset-4 transition-colors"
@@ -72,7 +80,7 @@ export function PostBody({ content }: Props) {
             remarkPlugins: [remarkGfm],
             rehypePlugins: [
               rehypeSlug,
-              [rehypeAutolinkHeadings, { behavior: 'wrap' }],
+              [rehypeAutolinkHeadings, { behavior: 'wrap', properties: { className: ['heading-anchor'] } }],
             ],
           },
         }}

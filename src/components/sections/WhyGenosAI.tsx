@@ -3,250 +3,98 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import {
-  DataVisual,
-  InsightVisual,
-  IntegrationsVisual,
-  ProductionVisual,
-  TeamVisual,
-} from './WhyGenosAIVisuals'
+import { DataVisual, IntegrationsVisual, ProductionVisual } from './WhyGenosAIVisuals'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const CONTENT_BLOCKS = [
+const REASONS = [
   {
     Visual: IntegrationsVisual,
     label: 'Diagram of AI capabilities such as chat assistants, voice agents and decision engines connected to existing systems like a CRM, helpdesk, ERP and email',
-    text: 'GenosAI\'s expertise spans multiple domains, including conversational AI, voice and image processing, recommendation systems, and automated decision engines. Every solution we build integrates seamlessly into existing operations, helping organisations work smarter, reduce inefficiencies, and make faster, more informed decisions.',
-  },
-  {
-    Visual: TeamVisual,
-    label: 'A data scientist, an AI engineer and a designer working through one problem together until the fix ships',
-    text: 'At GenosAI, our team goes beyond development. We are problem-solvers, thinkers, and innovators. Engineers, data scientists, designers, and AI specialists bring years of hands-on experience creating high-performing digital systems. We welcome challenges that require creative thinking and technical rigor.',
+    title: 'Fits the tools you already use',
+    text: 'Every solution plugs into your existing operations, like your CRM, helpdesk, ERP and email, so your team keeps working where it already works.',
   },
   {
     Visual: DataVisual,
     label: 'A messy forwarded email turned into a structured invoice record, with an unclear field flagged for review',
-    text: 'GenosAI focuses on AI that understands real-world complexity. Our systems adapt to changing environments, handle imperfect data, and scale as your organisation grows. We value transparency, accountability, and collaboration, ensuring every project meets client needs while maintaining long-term reliability.',
+    title: 'Handles messy real-world data',
+    text: 'Our systems handle imperfect data, like forwarded emails and scanned documents, and flag anything uncertain for a person to check.',
   },
-]
-
-const CONTENT_BLOCKS_ROW2 = [
   {
     Visual: ProductionVisual,
     label: 'A live production monitor showing a day of workload and recent automated runs completing',
-    text: 'Choosing GenosAI means partnering with a team that understands modern business realities. We create AI solutions that are dependable, practical, and built for everyday use, not just for demos. Our systems are engineered to handle production workloads from day one.',
-  },
-  {
-    Visual: InsightVisual,
-    label: 'A chart of refund requests with a spike explained and suggested next actions',
-    text: 'GenosAI\'s solutions handle complex data, high usage, and changing requirements, providing businesses with intelligence that is actionable and reliable. We combine deep technical expertise with a clear understanding of operational needs to deliver systems that truly perform.',
+    title: 'Built for production, not demos',
+    text: 'Engineered for production workloads from day one, then monitored and tuned on real usage after launch.',
   },
 ]
 
 export function WhyGenosAI() {
   const sectionRef = useRef<HTMLElement>(null)
-  const headerRef = useRef<HTMLDivElement>(null)
-  const row1Ref = useRef<HTMLDivElement>(null)
-  const row2Ref = useRef<HTMLDivElement>(null)
-  const row3Ref = useRef<HTMLDivElement>(null)
-  const partnerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Header animation
-      gsap.from(headerRef.current, {
-        y: 50,
+    const section = sectionRef.current
+    if (!section) return
+
+    const mm = gsap.matchMedia(section)
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from(section.querySelectorAll('.section-reveal'), {
+        y: 40,
         opacity: 0,
-        duration: 0.9,
+        stagger: 0.1,
+        duration: 0.8,
         ease: 'power3.out',
-        scrollTrigger: {
-          trigger: headerRef.current,
-          start: 'top 85%',
-          toggleActions: 'play none none reverse',
-        },
+        scrollTrigger: { trigger: section, start: 'top 80%', toggleActions: 'play none none none' },
       })
-
-      // Row 1: each image slides in from a different direction
-      // Directions: left, bottom, right
-      const row1Directions = [
-        { x: -120, y: 0 },   // from left
-        { x: 0, y: 120 },    // from bottom
-        { x: 120, y: 0 },    // from right
-      ]
-
-      if (row1Ref.current) {
-        const row1Items = row1Ref.current.querySelectorAll('.reveal-item')
-        row1Items.forEach((item, i) => {
-          const dir = row1Directions[i] || { x: 0, y: 120 }
-          gsap.from(item, {
-            x: dir.x,
-            y: dir.y,
-            opacity: 0,
-            duration: 1,
-            delay: i * 0.15,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: item,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse',
-            },
-          })
-        })
-      }
-
-      // Row 2: each image slides in from a different direction
-      // Directions: top, right
-      const row2Directions = [
-        { x: 0, y: -120 },   // from top
-        { x: 120, y: 0 },    // from right
-      ]
-
-      if (row2Ref.current) {
-        const row2Items = row2Ref.current.querySelectorAll('.reveal-item')
-        row2Items.forEach((item, i) => {
-          const dir = row2Directions[i] || { x: 0, y: 120 }
-          gsap.from(item, {
-            x: dir.x,
-            y: dir.y,
-            opacity: 0,
-            duration: 1,
-            delay: i * 0.15,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: item,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse',
-            },
-          })
-        })
-      }
-
-      // Row 3: standalone text - slide from left
-      if (row3Ref.current) {
-        gsap.from(row3Ref.current, {
-          x: -100,
+      gsap.utils.toArray<HTMLElement>('.reveal-item', section).forEach((item, i) => {
+        gsap.from(item, {
+          y: 60,
           opacity: 0,
           duration: 0.9,
+          delay: i * 0.12,
           ease: 'power3.out',
-          scrollTrigger: {
-            trigger: row3Ref.current,
-            start: 'top 85%',
-            toggleActions: 'play none none reverse',
-          },
+          scrollTrigger: { trigger: item, start: 'top 88%', toggleActions: 'play none none none' },
         })
-      }
+      })
+    })
 
-      // Partner block
-      if (partnerRef.current) {
-        const partnerItems = partnerRef.current.querySelectorAll('.reveal-item')
-        const partnerDirs = [
-          { x: -100, y: 0 },  // from left
-          { x: 100, y: 0 },   // from right
-        ]
-        partnerItems.forEach((item, i) => {
-          const dir = partnerDirs[i] || { x: 0, y: 80 }
-          gsap.from(item, {
-            x: dir.x,
-            y: dir.y,
-            opacity: 0,
-            duration: 0.9,
-            delay: i * 0.12,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: item,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse',
-            },
-          })
-        })
-      }
-    }, sectionRef)
-
-    return () => ctx.revert()
+    return () => mm.revert()
   }, [])
 
   return (
-    <section ref={sectionRef} id="why-us" className="relative py-20 md:py-32 px-[5vw]" aria-label="Why Teams Choose GenosAI">
+    <section ref={sectionRef} id="why-us" className="relative py-16 md:py-24 px-[5vw]" aria-labelledby="why-us-heading">
       {/* Background ambient glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute left-1/2 top-1/3 -translate-x-1/2 h-[60vh] w-[70vw] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(139,92,246,0.06),transparent_60%)] blur-3xl" />
       </div>
 
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div ref={headerRef} className="text-center mb-20">
-          <span className="inline-block text-[0.7rem] font-semibold tracking-[0.25em] uppercase text-violet-400/70 mb-4">
+        <div className="text-center mb-14">
+          <span className="section-reveal inline-block text-[0.7rem] font-semibold tracking-[0.25em] uppercase text-violet-300/80 mb-4">
             Your Trusted AI Partner
           </span>
-          <h2 className="font-display text-[clamp(2rem,4.5vw,3.5rem)] font-normal leading-[1.05] tracking-[-0.02em] text-text-on-dark mb-5">
+          <h2
+            id="why-us-heading"
+            className="section-reveal font-display text-[clamp(2rem,4.5vw,3.5rem)] font-normal leading-[1.05] tracking-[-0.02em] text-text-on-dark mb-5"
+          >
             Why Teams Choose GenosAI
           </h2>
-          <p className="text-[1.05rem] leading-[1.65] text-white/50 max-w-[60ch] mx-auto">
-            We combine deep technical expertise with a clear understanding of operational needs.
-            Our AI solutions are dependable, practical, and built for everyday use, not just for demos.
+          <p className="section-reveal text-[1.05rem] leading-[1.65] text-white/65 max-w-[60ch] mx-auto">
+            We combine deep technical expertise with a clear understanding of operational needs. Our AI solutions are
+            dependable, practical, and built for everyday use, not just for demos.
           </p>
         </div>
 
-        {/* Row 1: 3-column staggered image + text grid */}
-        <div ref={row1Ref} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-8">
-          {CONTENT_BLOCKS.map((block, i) => (
-            <div key={i} className="reveal-item">
-              <div className="relative group">
-                <div role="img" aria-label={block.label} className="relative h-[400px] md:h-[420px] lg:h-[480px] rounded-2xl mb-5">
-                  <block.Visual />
-                  <div className="absolute inset-0 rounded-2xl ring-1 ring-white/0 transition-all duration-500 group-hover:ring-violet-400/20 pointer-events-none" />
-                </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          {REASONS.map(({ Visual, label, title, text }) => (
+            <div key={title} className="reveal-item group">
+              <div role="img" aria-label={label} className="relative h-[400px] md:h-[420px] lg:h-[480px] rounded-2xl mb-5">
+                <Visual />
+                <div className="absolute inset-0 rounded-2xl ring-1 ring-white/0 transition-all duration-500 group-hover:ring-violet-400/20 pointer-events-none" />
               </div>
-              <p className="text-[0.92rem] leading-[1.75] text-white/45 transition-colors duration-300 group-hover:text-white/55">
-                {block.text}
-              </p>
+              <h3 className="font-display text-[1.35rem] leading-snug text-text-on-dark mb-2">{title}</h3>
+              <p className="text-[0.95rem] leading-[1.7] text-white/65">{text}</p>
             </div>
           ))}
-        </div>
-
-        {/* Row 2: 2-column layout */}
-        <div ref={row2Ref} className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-8">
-          {CONTENT_BLOCKS_ROW2.map((block, i) => (
-            <div key={i} className="reveal-item">
-              <div className="relative group">
-                <div role="img" aria-label={block.label} className="relative h-[400px] rounded-2xl mb-5">
-                  <block.Visual />
-                  <div className="absolute inset-0 rounded-2xl ring-1 ring-white/0 transition-all duration-500 group-hover:ring-violet-400/20 pointer-events-none" />
-                </div>
-              </div>
-              <p className="text-[0.92rem] leading-[1.75] text-white/45 transition-colors duration-300 group-hover:text-white/55">
-                {block.text}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Standalone text block */}
-        <div ref={row3Ref} className="mb-20">
-          <p className="text-[1rem] leading-[1.8] text-white/40 max-w-3xl">
-            GenosAI helps organisations reduce manual work, improve decision-making, and increase overall efficiency. With 23 client projects delivered by our founder and operations spanning 5 countries, GenosAI has established itself as one of the most reliable AI automation partners for growth-focused businesses worldwide.
-          </p>
-        </div>
-
-        {/* Partner Section */}
-        <div ref={partnerRef} className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-10 lg:gap-16 items-start">
-          <div className="reveal-item">
-            <span className="inline-block text-[0.7rem] font-semibold tracking-[0.25em] uppercase text-violet-400/60 mb-4">
-              Your Trusted AI Partner
-            </span>
-            <h3 className="font-display text-[clamp(1.6rem,3.5vw,2.5rem)] font-normal leading-[1.1] tracking-[-0.02em] text-text-on-dark">
-              Your AI development partner, building systems that work.
-            </h3>
-          </div>
-          <div className="reveal-item">
-            <p className="text-[1rem] leading-[1.8] text-white/45">
-              GenosAI is a focused AI development company building intelligent systems that solve real-world business problems. We bring deep experience delivering complex software solutions, combining strong engineering with advanced AI technologies to create products and services that are innovative, practical, reliable, and scalable. From conversational assistants to automated decision engines, every system we build is designed to function reliably in production environments, because that is where it matters most.
-            </p>
-          </div>
         </div>
       </div>
     </section>

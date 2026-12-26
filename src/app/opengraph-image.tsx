@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { FACT_TEXT } from '@/lib/site-facts'
 
 export const runtime = 'edge'
 export const alt = 'GenosAI | AI Automation Agency'
@@ -57,7 +58,7 @@ export default function Image() {
             lineHeight: 1.5,
           }}
         >
-          Custom AI Chatbots · Voice Agents · Workflow Automation
+          Multi-Agent Systems · Document Intelligence · Computer Vision
         </div>
 
         {/* Stats row */}
@@ -73,9 +74,9 @@ export default function Image() {
           }}
         >
           {[
-            { value: '23', label: 'Projects Delivered' },
-            { value: '2026', label: 'Founded' },
-            { value: '5', label: 'Countries' },
+            { value: FACT_TEXT.projects, label: 'Projects Shipped' },
+            { value: FACT_TEXT.clients, label: 'Clients' },
+            { value: FACT_TEXT.countries, label: 'Countries' },
           ].map((stat) => (
             <div
               key={stat.label}

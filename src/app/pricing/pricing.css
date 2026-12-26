@@ -1,0 +1,323 @@
+/* /pricing: the widened stat row, the section frame, and the tier explorer.
+   The price list, the cost figures and the lists come from theme.css. */
+
+/* ── Stats: four short figures, four equal columns ──────────────────────────────────────── */
+
+.c3-pc-stats .c3-statrow {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* ── A full-width section of the page ───────────────────────────────────────────────────── */
+
+.c3-pc-section {
+  margin-top: clamp(56px, 7vw, 104px);
+  padding-top: clamp(28px, 3.4vw, 44px);
+  border-top: 1px solid var(--c3-faint);
+}
+
+.c3-pc-head .c3-h2 {
+  max-width: 22ch;
+  font-size: clamp(1.7rem, 3vw, 2.7rem);
+}
+
+.c3-pc-head .c3-lede {
+  margin-top: 14px;
+  font-size: 0.975rem;
+}
+
+/* ── The tier explorer ──────────────────────────────────────────────────────────────────── */
+
+.c3-pc-explorer {
+  min-width: 0;
+  margin-top: clamp(28px, 4vw, 48px);
+}
+
+.c3-pc-tabs {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.c3-pc-tabgroup {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.c3-pc-tabgroup-label {
+  color: rgba(236, 235, 230, 0.6);
+}
+
+.c3-pc-tabscroll {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.c3-pc-tab {
+  padding: 10px 15px;
+  border: 1px solid var(--c3-faint);
+  border-radius: 999px;
+  background: none;
+  color: var(--c3-mute);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s,
+    color 0.25s;
+}
+
+.c3-pc-tab:hover {
+  border-color: rgba(236, 235, 230, 0.5);
+  color: var(--c3-ink);
+}
+
+.c3-pc-tab[aria-selected='true'] {
+  border-color: var(--c3-ink);
+  background: var(--c3-ink);
+  color: var(--c3-bg);
+}
+
+.c3-pc-tab:focus-visible,
+.c3-pc-panel:focus-visible {
+  outline: 2px solid #c8f250;
+  outline-offset: 2px;
+}
+
+.c3-pc-panel {
+  margin-top: clamp(20px, 2.6vw, 32px);
+  border: 1px solid var(--c3-faint);
+  border-radius: 12px;
+  background: #101014;
+  animation: c3-pc-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3-pc-panel[hidden] {
+  display: none;
+}
+
+@keyframes c3-pc-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.c3-pc-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 48px;
+  padding: clamp(20px, 2.6vw, 36px);
+  border-bottom: 1px solid var(--c3-faint);
+}
+
+.c3-pc-panel-kicker {
+  margin: 0 0 12px;
+  line-height: 1.5;
+  color: rgba(236, 235, 230, 0.6);
+}
+
+.c3-pc-panel-head h3 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.c3-pc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px clamp(24px, 3.4vw, 52px);
+  margin: 0;
+}
+
+.c3-pc-meta dt {
+  font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.c3-pc-meta dd {
+  margin: 8px 0 0;
+  color: var(--c3-mute);
+}
+
+.c3-pc-tiers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.2vw, 16px);
+  margin: 0;
+  padding: clamp(14px, 1.8vw, 24px);
+  list-style: none;
+}
+
+.c3-pc-tier {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 2.2vw, 28px);
+  border: 1px solid var(--c3-faint);
+  border-radius: 10px;
+  background: var(--c3-bg);
+}
+
+/* the middle scope is drawn forward */
+.c3-pc-tier.is-mid {
+  border-color: rgba(200, 242, 80, 0.45);
+  background: linear-gradient(160deg, rgba(200, 242, 80, 0.09), rgba(200, 242, 80, 0) 55%), #0e0e12;
+}
+
+.c3-pc-tier-num {
+  margin: 0;
+  color: var(--c3-mute);
+}
+
+.c3-pc-tier.is-mid .c3-pc-tier-num {
+  color: #c8f250;
+}
+
+.c3-pc-tier h4 {
+  margin: clamp(22px, 3vw, 40px) 0 0;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.c3-pc-tier-detail {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--c3-faint);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+.c3-pc-panel-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: clamp(16px, 2vw, 24px) clamp(20px, 2.6vw, 36px);
+  border-top: 1px solid var(--c3-faint);
+}
+
+.c3-pc-panel-foot p {
+  max-width: 30rem;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--c3-mute);
+}
+
+.c3-pc-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ── Narrower screens ───────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 1080px) {
+  .c3-pc-stats .c3-statrow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .c3-pc-stats .c3-statrow div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .c3-pc-stats .c3-statrow div:nth-child(n + 3) {
+    margin-top: 12px;
+    border-top: 1px solid var(--c3-faint);
+  }
+
+  /* each scope becomes a row: name first, detail beneath */
+  .c3-pc-tiers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c3-pc-tier {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'num'
+      'name'
+      'detail';
+  }
+
+  .c3-pc-tier-num {
+    grid-area: num;
+  }
+
+  .c3-pc-tier h4 {
+    grid-area: name;
+    margin-top: 12px;
+  }
+
+  .c3-pc-tier-detail {
+    grid-area: detail;
+  }
+}
+
+@media (max-width: 760px) {
+  .c3-pc-tabgroup {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  /* one row of tabs that scrolls sideways, out to the edges of the screen */
+  .c3-pc-tabscroll {
+    flex-wrap: nowrap;
+    margin: 0 calc(var(--c3-pad) * -1);
+    padding: 4px var(--c3-pad);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--c3-pad);
+    scrollbar-width: none;
+  }
+
+  .c3-pc-tabscroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .c3-pc-tab {
+    flex: none;
+    padding: 12px 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .c3-pc-stats .c3-statrow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c3-pc-stats .c3-statrow div:nth-child(n + 3) {
+    margin-top: 0;
+  }
+
+  .c3-pc-panel-actions,
+  .c3-pc-panel-actions a {
+    width: 100%;
+  }
+
+  .c3-pc-panel-actions a {
+    justify-content: center;
+  }
+}

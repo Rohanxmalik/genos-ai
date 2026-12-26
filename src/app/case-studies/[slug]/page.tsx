@@ -1,13 +1,15 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getCaseStudyBySlug, getCaseStudySlugs } from '@/lib/case-studies/case-studies'
+import { CaseStats } from '@/components/case-studies/CaseStats'
 import { CaseStudyBody } from '@/components/case-studies/CaseStudyBody'
 import { CaseStudyCover } from '@/components/case-studies/CaseStudyCover'
-import { StatGrid } from '@/components/case-studies/StatGrid'
 import { TagPill } from '@/components/blog/TagPill'
+import { ReadingProgress } from '@/components/motion/ReadingProgress'
+import { SectionRail } from '@/components/motion/SectionRail'
 
-const BASE_URL = 'https://genosai.tech'
+import { SITE_URL as BASE_URL } from '@/lib/site-facts'
+import { CtaBand, Page, PageHead } from '@/components/site/Page'
 
 export async function generateStaticParams() {
   return getCaseStudySlugs().map((slug) => ({ slug }))
@@ -83,67 +85,46 @@ export default async function CaseStudyPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
-      <main className="min-h-screen bg-bg-dark text-text-on-dark px-6 py-24 max-w-4xl mx-auto">
-        <nav className="text-sm text-white/40 mb-8">
-          <Link href="/" className="hover:text-white/70 transition-colors">
-            Home
-          </Link>
-          <span className="mx-2">/</span>
-          <Link href="/case-studies" className="hover:text-white/70 transition-colors">
-            Client Case Studies
-          </Link>
-          <span className="mx-2">/</span>
-          <span className="text-white/70">{study.industry}</span>
-        </nav>
-
-        <div className="flex flex-wrap items-center gap-3 text-xs text-white/40 mb-5">
-          <span>{study.category}</span>
-          <span>·</span>
-          <span>{study.year}</span>
-          <span>·</span>
-          <span>{study.readTime} read</span>
-        </div>
-
-        <h1 className="text-4xl md:text-6xl font-display mb-6 leading-tight">{study.title}</h1>
-
-        <p className="text-white/60 text-lg mb-8 max-w-2xl leading-relaxed">{study.description}</p>
-
-        <div className="flex flex-wrap gap-2 mb-10">
-          {study.tags.map((tag) => (
-            <TagPill key={tag} tag={tag} />
-          ))}
-        </div>
-
-        <CaseStudyCover slug={study.slug} alt={study.seoTitle} priority />
-
-        <StatGrid stats={study.stats} />
-        <p className="mt-3 text-xs text-white/35">{study.note}</p>
-
-        <CaseStudyBody content={study.content} />
-
-        <div className="border border-white/10 rounded-xl p-8 text-center mt-16">
-          <h2 className="text-2xl font-display mb-3">Have a problem like this?</h2>
-          <p className="text-white/50 mb-6">
-            Book a free 30-minute strategy call. We audit your workflows,
-            identify your top automation opportunities, and give you a
-            transparent quote — no commitment required.
+      <Page width="text">
+        <ReadingProgress />
+        <PageHead
+          crumbs={[{ label: 'Case studies', href: '/case-studies' }, { label: study.industry }]}
+          title={study.title}
+          lede={study.description}
+        >
+          <p className="c3-meta c3-mono" style={{ marginTop: 24 }}>
+            <span>{study.category}</span>
+            <span>{study.year}</span>
+            <span>{study.readTime} read</span>
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/strategy-call"
-              className="inline-block bg-white text-black px-8 py-3 rounded-full font-semibold hover:bg-white/90 transition-colors"
-            >
-              Book Free Strategy Call
-            </Link>
-            <Link
-              href="/case-studies"
-              className="inline-block border border-white/20 text-white px-8 py-3 rounded-full font-semibold hover:border-white/40 transition-colors"
-            >
-              More Case Studies
-            </Link>
+          <div className="c3-tags">
+            {study.tags.map((tag) => (
+              <TagPill key={tag} tag={tag} />
+            ))}
           </div>
+        </PageHead>
+
+        <div className="c3-article-cover mo-cover">
+          <CaseStudyCover slug={study.slug} alt={study.seoTitle} priority />
         </div>
-      </main>
+
+        <CaseStats items={study.stats} />
+        <p className="c3-case-note">{study.note}</p>
+
+        <div className="c3-article-body">
+          <CaseStudyBody content={study.content} />
+        </div>
+        <SectionRail />
+
+        <CtaBand
+          title={
+            <>
+              Have a problem like this? <em>We reply within 24 hours.</em>
+            </>
+          }
+          secondary={{ label: 'More case studies', href: '/case-studies' }}
+        />
+      </Page>
     </>
   )
 }

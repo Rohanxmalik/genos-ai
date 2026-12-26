@@ -1,0 +1,3304 @@
+/* The site theme: tokens, the home page (core, tour, sections) and the inner pages. Scoped to .c3-root. */
+
+@property --c3-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8f7dff;
+}
+
+.c3-root {
+  --c3-bg: #0b0b0d;
+  --c3-ink: #ecebe6;
+  --c3-mute: rgba(236, 235, 230, 0.62);
+  --c3-faint: rgba(236, 235, 230, 0.16);
+  --c3-sans: var(--font-c3-sans), 'Geist', system-ui, sans-serif;
+  --c3-mono-font: var(--font-c3-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+  --c3-pad: clamp(20px, 5vw, 88px);
+  background: var(--c3-bg);
+  color: var(--c3-ink);
+  font-family: var(--c3-sans);
+}
+
+.c3-root *,
+.c3-root *::before,
+.c3-root *::after {
+  box-sizing: border-box;
+}
+
+.c3-mono {
+  font-family: var(--c3-mono-font);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.c3-stage {
+  position: relative;
+  transition: --c3-accent 0.7s ease;
+}
+
+/* The scroll length of the whole sequence, set here and not by script, so the document is its
+   final height from the first paint (a returning visitor lands back where they were). Visitors
+   who asked for less motion, or have scripting off, get a normal page instead. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .c3-stage {
+    height: 640vh;
+    height: 640svh;
+  }
+}
+
+.c3-stage.c3-live {
+  height: 640vh;
+  height: 640svh;
+}
+
+@media (pointer: coarse) {
+  .c3-stage.c3-live {
+    height: 560vh;
+    height: 560svh;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (pointer: coarse) {
+  .c3-stage {
+    height: 560vh;
+    height: 560svh;
+  }
+}
+
+.c3-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--c3-bg);
+}
+
+.c3-live .c3-hero {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+}
+
+/* A field of fine dots that fades towards the edges, and a soft glow in the current face's colour. */
+.c3-backdrop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 0;
+  height: 100vh;
+  height: 100svh;
+  background:
+    radial-gradient(46% 52% at 66% 50%, color-mix(in srgb, var(--c3-accent) 14%, transparent), transparent 72%),
+    radial-gradient(rgba(236, 235, 230, 0.1) 1px, transparent 1.3px) 0 0 / 26px 26px;
+  -webkit-mask-image: radial-gradient(90% 80% at 60% 50%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(90% 80% at 60% 50%, #000 30%, transparent 100%);
+}
+
+.c3-canvas {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 1;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  opacity: 0;
+  transition: opacity 1.4s ease 0.1s;
+  pointer-events: none;
+}
+
+.c3-ready .c3-canvas {
+  opacity: 1;
+}
+
+.c3-nogl .c3-canvas,
+.c3-nogl .c3-callout {
+  display: none !important;
+}
+
+/* ── Hero copy ──────────────────────────────────────────────────────────────────────────── */
+
+.c3-intro {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 92px var(--c3-pad) 76px;
+  pointer-events: none;
+}
+
+.c3-intro > * {
+  pointer-events: auto;
+}
+
+.c3-live .c3-intro {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+
+.c3-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 clamp(16px, 2.6svh, 28px);
+  color: var(--c3-mute);
+  animation: c3-up 0.9s 0.1s backwards;
+}
+
+.c3-eyebrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c3-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--c3-accent) 22%, transparent);
+}
+
+.c3-h1 {
+  /* as wide as its words, so the scene can measure where the headline really ends */
+  width: fit-content;
+  margin: 0;
+  font-size: clamp(2.7rem, min(6.5vw, 12svh), 6.5rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.048em;
+  animation: c3-up 1.1s 0.16s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.c3-h1 em {
+  font-style: normal;
+  color: rgba(236, 235, 230, 0.46);
+}
+
+/* The rotating last word. Every word sits in the same grid cell, so the line is always as wide
+   as the longest one; only the word that is "on" is in view, the rest wait below or leave above. */
+.c3-rotor {
+  display: inline-grid;
+  overflow: hidden;
+  /* room for descenders, which the tight line-height would otherwise clip */
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+  vertical-align: top;
+  color: rgba(236, 235, 230, 0.46);
+}
+
+.c3-rotor-word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(105%);
+  transition:
+    transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.45s ease;
+}
+
+.c3-rotor-word.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.c3-rotor-word.is-out {
+  transform: translateY(-105%);
+}
+
+.c3-assure {
+  margin: 14px 0 0;
+  color: rgba(236, 235, 230, 0.6);
+  animation: c3-up 1s 0.46s backwards;
+}
+
+.c3-sub {
+  max-width: 33rem;
+  margin: clamp(16px, 2.6svh, 28px) 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+  animation: c3-up 1s 0.3s backwards;
+}
+
+.c3-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: clamp(20px, 3.4svh, 34px);
+  animation: c3-up 1s 0.4s backwards;
+}
+
+.c3-btn,
+.c3-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  border-radius: 4px;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s,
+    color 0.25s;
+}
+
+.c3-btn {
+  background: var(--c3-ink);
+  color: var(--c3-bg) !important;
+}
+
+.c3-btn:hover,
+.c3-btn:focus-visible {
+  background: var(--c3-accent);
+}
+
+.c3-btn svg,
+.c3-spec a svg {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3-btn:hover svg,
+.c3-spec a:hover svg {
+  transform: translateX(4px);
+}
+
+.c3-ghost {
+  border: 1px solid var(--c3-faint);
+}
+
+.c3-ghost:hover,
+.c3-ghost:focus-visible {
+  border-color: var(--c3-ink);
+}
+
+/* Wording that changes with the room available: the full line on wide screens, a short one on tall. */
+.c3-tall {
+  display: none;
+}
+
+/* The outcomes, as the hero's proof */
+.c3-proof {
+  max-width: 33rem;
+  margin-top: clamp(20px, 3.4svh, 38px);
+  animation: c3-up 1s 0.5s backwards;
+}
+
+.c3-proof dl {
+  display: flex;
+  gap: clamp(18px, 3vw, 44px);
+  margin: 0;
+}
+
+.c3-proof dt {
+  font-size: clamp(1.55rem, min(2.7vw, 4.6svh), 2.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.c3-proof dd {
+  margin: 8px 0 0;
+  color: var(--c3-mute);
+}
+
+.c3-proof > p {
+  margin: clamp(12px, 2svh, 18px) 0 0;
+  padding-top: clamp(10px, 1.6svh, 14px);
+  border-top: 1px solid var(--c3-faint);
+  color: var(--c3-mute);
+}
+
+@keyframes c3-up {
+  from {
+    opacity: 0.01;
+    transform: translateY(18px);
+  }
+}
+
+.c3-hint {
+  position: absolute;
+  left: var(--c3-pad);
+  right: calc(var(--c3-pad) + 56px);
+  top: calc(100vh - 46px);
+  top: calc(100svh - 46px);
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  color: rgba(236, 235, 230, 0.6);
+}
+
+.c3-hint-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.c3-hint-cue i {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 1px;
+  overflow: hidden;
+  background: var(--c3-faint);
+}
+
+.c3-hint-cue i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--c3-ink);
+  animation: c3-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes c3-cue {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ── The tour ───────────────────────────────────────────────────────────────────────────── */
+
+.c3-tour {
+  position: relative;
+  z-index: 4;
+  padding: 0 var(--c3-pad) 64px;
+}
+
+.c3-callout,
+.c3-rail,
+.c3-specs {
+  display: none;
+}
+
+.c3-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 40px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c3-step-index {
+  margin: 0 0 14px;
+  color: var(--c3-mute);
+}
+
+.c3-step-tag {
+  display: inline-block;
+}
+
+.c3-step-tag i {
+  font-style: normal;
+  opacity: 0.8;
+}
+
+.c3-step-meta {
+  margin: 16px 0 0;
+  color: var(--c);
+}
+
+/* the way to the system's own page, for screens without the detail card */
+.c3-step-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--c3-ink);
+}
+
+.c3-step-more:focus-visible {
+  outline: 2px solid #c8f250;
+  outline-offset: 2px;
+}
+
+.c3-step-title {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* the system's name: two or three words, set large in the system's own colour */
+.c3-step-name {
+  display: block;
+  max-width: 9.6ch;
+  font-size: clamp(2.6rem, min(5.5vw, 10.6svh), 5.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  color: var(--c);
+  text-wrap: balance;
+}
+
+.c3-step-claim {
+  display: block;
+  max-width: 25ch;
+  margin-top: clamp(12px, 2svh, 20px);
+  font-size: clamp(1.2rem, min(1.85vw, 3.3svh), 1.7rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--c3-ink);
+  text-wrap: pretty;
+}
+
+.c3-step-cta {
+  margin-top: clamp(16px, 2.6svh, 26px);
+}
+
+/* Without the pinned sequence (reduced motion, no JavaScript) the six systems are a plain grid,
+   and the figures are sized for its columns, not for the full screen. */
+.c3-stage:not(.c3-live) .c3-steps {
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  padding-top: 24px;
+}
+
+.c3-stage:not(.c3-live) .c3-step-name {
+  max-width: none;
+  font-size: clamp(2.1rem, 3.4vw, 3rem);
+}
+
+.c3-step-points {
+  display: grid;
+  gap: 9px;
+  max-width: 27rem;
+  margin: clamp(14px, 2.4svh, 24px) 0 0;
+  padding: clamp(12px, 2svh, 18px) 0 0;
+  border-top: 1px solid var(--c3-faint);
+  list-style: none;
+  color: var(--c3-mute);
+}
+
+.c3-step-points li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.c3-step-points li::before {
+  content: '';
+  width: 12px;
+  height: 1px;
+  background: var(--c);
+}
+
+/* Live mode: the stage is pinned and everything is laid over the picture. */
+.c3-live .c3-tour {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.c3-live .c3-callout {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.c3-callout polyline {
+  fill: none;
+  stroke: var(--c3-accent);
+  stroke-width: 1;
+  opacity: 0.85;
+}
+
+.c3-callout circle:first-child {
+  fill: none;
+  stroke: var(--c3-accent);
+  stroke-width: 1;
+  opacity: 0.5;
+  animation: c3-ping 2s ease-out infinite;
+}
+
+.c3-callout circle:last-child {
+  fill: var(--c3-accent);
+}
+
+@keyframes c3-ping {
+  from {
+    r: 4px;
+    opacity: 0.9;
+  }
+  to {
+    r: 16px;
+    opacity: 0;
+  }
+}
+
+.c3-live .c3-steps {
+  position: absolute;
+  left: var(--c3-pad);
+  top: 50%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  width: min(38vw, 520px);
+  transform: translateY(-52%);
+}
+
+.c3-live .c3-step {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3-live .c3-step.is-on {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.16s;
+  pointer-events: auto;
+}
+
+@media not all and (max-aspect-ratio: 11/10) {
+  .c3-live .c3-step-meta,
+  .c3-live .c3-step-more {
+    display: none;
+  }
+}
+
+.c3-live .c3-specs {
+  position: absolute;
+  right: var(--c3-pad);
+  bottom: clamp(88px, 11svh, 108px);
+  display: grid;
+  width: min(29vw, 348px);
+}
+
+.c3-spec {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 6px 16px 14px;
+  border: 1px solid var(--c3-faint);
+  border-radius: 6px;
+  background: rgba(17, 17, 21, 0.78);
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3-spec.is-on {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.22s;
+  pointer-events: auto;
+}
+
+.c3-spec div {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--c3-faint);
+}
+
+.c3-spec dt {
+  color: rgba(236, 235, 230, 0.6);
+}
+
+.c3-spec dt {
+  flex: none;
+}
+
+.c3-spec dd {
+  margin: 0;
+  text-align: right;
+  line-height: 1.5;
+}
+
+.c3-spec a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 13px;
+  color: var(--c3-ink);
+}
+
+.c3-spec a:hover,
+.c3-spec a:focus-visible {
+  color: var(--c);
+}
+
+.c3-live .c3-rail {
+  position: absolute;
+  left: var(--c3-pad);
+  bottom: clamp(28px, 8svh, 76px);
+  display: flex;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c3-rail li {
+  width: 22px;
+  height: 2px;
+  background: var(--c3-faint);
+  transition:
+    width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.4s;
+}
+
+.c3-rail li.is-on {
+  width: 54px;
+  background: var(--c);
+}
+
+/* ── Closing panel ──────────────────────────────────────────────────────────────────────── */
+
+.c3-end {
+  position: relative;
+  z-index: 4;
+  padding: 40px var(--c3-pad) 96px;
+  text-align: center;
+}
+
+.c3-live .c3-end {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(26px, 7.5svh, 72px);
+  padding: 0 var(--c3-pad);
+  visibility: hidden;
+  opacity: 0;
+}
+
+.c3-end .c3-eyebrow,
+.c3-end .c3-actions {
+  justify-content: center;
+  animation: none;
+}
+
+.c3-end-title {
+  max-width: 20ch;
+  margin: 0 auto;
+  font-size: clamp(1.9rem, min(4.4vw, 7.4svh), 3.9rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+
+.c3-end-title em {
+  font-style: normal;
+  color: rgba(236, 235, 230, 0.46);
+}
+
+/* ── Tall and near-square screens (phones, tablets upright, narrow windows) ─────────────────────────────────────────────── */
+
+@media (max-aspect-ratio: 11/10) {
+  .c3-backdrop {
+    background:
+      radial-gradient(70% 36% at 50% 66%, color-mix(in srgb, var(--c3-accent) 14%, transparent), transparent 72%),
+      radial-gradient(rgba(236, 235, 230, 0.1) 1px, transparent 1.3px) 0 0 / 24px 24px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .c3-intro {
+    justify-content: flex-start;
+    padding-top: clamp(88px, 12svh, 116px);
+  }
+
+  .c3-wide {
+    display: none;
+  }
+
+  .c3-tall {
+    display: inline;
+  }
+
+  .c3-sub {
+    font-size: 0.9375rem;
+  }
+
+  .c3-btn svg {
+    display: none;
+  }
+
+  .c3-proof > p,
+  .c3-assure {
+    display: none;
+  }
+
+  .c3-btn,
+  .c3-ghost {
+    padding: 13px 15px;
+  }
+
+  .c3-hint > span:first-child {
+    display: none;
+  }
+
+  .c3-hint {
+    justify-content: center;
+  }
+
+  .c3-live .c3-steps {
+    left: var(--c3-pad);
+    right: var(--c3-pad);
+    top: auto;
+    bottom: clamp(46px, 8svh, 80px);
+    width: auto;
+    transform: none;
+  }
+
+  .c3-live .c3-specs {
+    display: none;
+  }
+
+  .c3-step-name {
+    max-width: none;
+    font-size: clamp(2.3rem, 11.5vw, 3.7rem);
+  }
+
+  .c3-step-claim {
+    max-width: none;
+    font-size: 1.05rem;
+  }
+
+  .c3-live .c3-rail {
+    bottom: clamp(20px, 3.6svh, 34px);
+  }
+
+  .c3-live .c3-end {
+    bottom: clamp(30px, 7svh, 70px);
+  }
+}
+
+/* Short phones: the paragraph gives way, so the core keeps real room under the buttons. */
+@media (max-aspect-ratio: 11/10) and (max-height: 700px) {
+  .c3-sub {
+    display: none;
+  }
+
+  .c3-intro {
+    padding-top: 84px;
+  }
+
+  /* in the tour the three supporting lines give way, so the core keeps real room above the text */
+  .c3-live .c3-step-points {
+    display: none;
+  }
+
+  .c3-live .c3-step-meta {
+    margin-top: 10px;
+  }
+}
+
+/* Wide but not tall (a 13-inch laptop, a browser with toolbars): the caption under the figures gives way. */
+@media not all and (max-aspect-ratio: 11/10) {
+  @media (max-height: 820px) {
+    .c3-proof > p {
+      display: none;
+    }
+  }
+}
+
+/* Wide but narrow-ish (a small laptop, half a monitor): the spec card gives its room to the core,
+   and the business effect moves under the points. */
+@media not all and (max-aspect-ratio: 11/10) {
+  @media (max-width: 1180px) {
+    .c3-live .c3-specs {
+      display: none;
+    }
+
+    .c3-live .c3-step-meta {
+      display: block;
+    }
+
+    .c3-live .c3-step-more {
+      display: inline-flex;
+    }
+  }
+}
+
+/* ── Low, wide windows (a phone on its side) ────────────────────────────────────────────── */
+
+@media (min-aspect-ratio: 11/10) and (max-height: 560px) {
+  .c3-intro {
+    padding-top: 62px;
+    padding-bottom: 40px;
+  }
+
+  .c3-sub,
+  .c3-proof,
+  .c3-assure,
+  .c3-live .c3-specs {
+    display: none;
+  }
+
+  /* room for one line under the claim: the way to the system's page */
+  .c3-live .c3-step-meta {
+    display: none;
+  }
+
+  .c3-live .c3-step-more {
+    display: inline-flex;
+  }
+
+  /* the tour text starts under the header instead of being centred behind it */
+  .c3-live .c3-steps {
+    top: 92px;
+    transform: none;
+  }
+
+  .c3-live .c3-step-points {
+    display: none;
+  }
+
+  .c3-step-name {
+    max-width: none;
+    font-size: clamp(1.9rem, 12svh, 3rem);
+  }
+
+  .c3-step-claim {
+    margin-top: 8px;
+    font-size: 1rem;
+  }
+
+  .c3-step-index {
+    margin-bottom: 8px;
+  }
+
+  .c3-hint {
+    top: calc(100vh - 30px);
+    top: calc(100svh - 30px);
+  }
+
+  .c3-live .c3-rail {
+    bottom: 14px;
+  }
+
+  .c3-live .c3-end {
+    bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c3-root *,
+  .c3-root *::before,
+  .c3-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ═══ Below the core ════════════════════════════════════════════════════════════════════════ */
+
+.c3-section {
+  position: relative;
+  padding: clamp(72px, 9vw, 144px) var(--c3-pad);
+  background: var(--c3-bg);
+}
+
+.c3-section--line {
+  border-top: 1px solid var(--c3-faint);
+}
+
+.c3-wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.c3-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 clamp(16px, 2vw, 24px);
+  color: var(--c3-mute);
+}
+
+.c3-kicker span {
+  padding: 3px 7px;
+  border: 1px solid var(--c3-faint);
+  border-radius: 3px;
+  color: var(--c3-ink);
+}
+
+.c3-h2 {
+  max-width: 19ch;
+  margin: 0;
+  font-size: clamp(2.05rem, 4.5vw, 4.1rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.c3-h2 em {
+  font-style: normal;
+  color: rgba(236, 235, 230, 0.46);
+}
+
+.c3-h2--xl {
+  font-size: clamp(2.3rem, 5.2vw, 4.8rem);
+}
+
+.c3-lede {
+  max-width: 34rem;
+  margin: clamp(16px, 2vw, 24px) 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+/* Appear on scroll */
+.c3-rise {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+.c3-rise.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── 01 The work ────────────────────────────────────────────────────────────────────────── */
+
+.c3-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px 48px;
+}
+
+.c3-tally {
+  display: flex;
+  gap: clamp(24px, 4vw, 60px);
+  margin: 0;
+}
+
+.c3-tally dt {
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.c3-tally dd {
+  margin: 8px 0 0;
+  color: var(--c3-mute);
+}
+
+.c3-cases {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  margin: clamp(36px, 5vw, 68px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c3-case-item {
+  grid-column: span 2;
+}
+
+.c3-case-item:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+
+.c3-spot {
+  /* the light's colour; a card can set its own */
+  --c: #c8f250;
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--c3-faint);
+  border-radius: 10px;
+  background: #101014;
+  transition: border-color 0.3s;
+}
+
+.c3-spot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c) 17%, transparent), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.c3-spot:hover,
+.c3-spot:focus-within {
+  border-color: color-mix(in srgb, var(--c) 55%, transparent);
+}
+
+.c3-spot:hover::before,
+.c3-spot:focus-within::before {
+  opacity: 1;
+}
+
+.c3-case {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 2.2vw, 30px);
+}
+
+.c3-case-tag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--c3-mute);
+}
+
+.c3-case-tag i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.c3-case-title {
+  margin: 18px 0 0;
+  font-size: clamp(1.3rem, 1.85vw, 1.7rem);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* the whole card is the link */
+.c3-case-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.c3-case-stats {
+  display: grid;
+  gap: 12px;
+  margin: auto 0 0;
+  padding-top: clamp(22px, 2.6vw, 34px);
+}
+
+.c3-case-stats div {
+  display: grid;
+  grid-template-columns: minmax(5.2em, auto) 1fr;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.c3-case-stats dt {
+  font-size: clamp(1.35rem, 1.9vw, 1.8rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--c);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.c3-case-stats dd {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--c3-mute);
+}
+
+.c3-case-note {
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--c3-faint);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: rgba(236, 235, 230, 0.6);
+}
+
+.c3-case-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.c3-case-more svg {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3-spot:hover .c3-case-more svg {
+  transform: translateX(4px);
+}
+
+/* ── 02 The arithmetic ──────────────────────────────────────────────────────────────────── */
+
+.c3-costs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: clamp(36px, 5vw, 68px) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-costs li {
+  padding: 26px clamp(14px, 2vw, 28px) 4px 0;
+}
+
+.c3-costs li + li {
+  padding-left: clamp(14px, 2vw, 28px);
+  border-left: 1px solid var(--c3-faint);
+}
+
+.c3-cost-figure {
+  margin: 0;
+  font-size: clamp(2.2rem, 4.2vw, 3.9rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.c3-cost-text {
+  margin: 16px 0 0;
+  font-size: 0.975rem;
+  line-height: 1.5;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+.c3-cost-source {
+  margin: 16px 0 0;
+  font-size: 0.62rem;
+  line-height: 1.6;
+  color: rgba(236, 235, 230, 0.6);
+}
+
+.c3-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  margin-top: clamp(36px, 5vw, 64px);
+  padding: clamp(22px, 3vw, 40px);
+  border: 1px solid var(--c3-faint);
+  border-radius: 10px;
+  background: linear-gradient(120deg, rgba(200, 242, 80, 0.07), rgba(200, 242, 80, 0) 46%), #101014;
+}
+
+.c3-price .c3-kicker {
+  margin-bottom: 12px;
+  color: #c8f250;
+}
+
+.c3-price-line {
+  max-width: 30ch;
+  margin: 0;
+  font-size: clamp(1.4rem, 2.5vw, 2.3rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: rgba(236, 235, 230, 0.62);
+}
+
+.c3-price-line strong {
+  font-weight: 500;
+  color: var(--c3-ink);
+  white-space: nowrap;
+}
+
+.c3-price-sub {
+  max-width: 34rem;
+  margin: 14px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--c3-mute);
+}
+
+/* ── 03 How we work ─────────────────────────────────────────────────────────────────────── */
+
+.c3-steps4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 36px);
+  margin: clamp(36px, 5vw, 68px) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.c3-steps4 li {
+  padding-top: 20px;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-step4-num {
+  margin: 0;
+  color: var(--c3-mute);
+}
+
+.c3-step4-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: clamp(22px, 3vw, 40px) 0 0;
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.c3-step4-figure span {
+  color: var(--c3-mute);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.c3-steps4 h3 {
+  margin: 20px 0 0;
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.c3-steps4 li > p:last-child {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+/* ── Stack ──────────────────────────────────────────────────────────────────────────────── */
+
+.c3-stack {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  padding: 22px var(--c3-pad);
+  border-top: 1px solid var(--c3-faint);
+  background: var(--c3-bg);
+  color: var(--c3-mute);
+}
+
+.c3-stack > p {
+  flex: none;
+  margin: 0;
+}
+
+.c3-marquee {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.c3-marquee ul {
+  display: flex;
+  flex: none;
+  gap: clamp(28px, 3.4vw, 52px);
+  margin: 0;
+  padding: 0 clamp(14px, 1.7vw, 26px);
+  list-style: none;
+  animation: c3-marquee 60s linear infinite;
+}
+
+.c3-marquee:hover ul {
+  animation-play-state: paused;
+}
+
+.c3-marquee li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.c3-marquee img {
+  width: 22px;
+  height: 22px;
+  opacity: 0.75;
+}
+
+@keyframes c3-marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* ── Home: selected work, as large rows ─────────────────────────────────────────────────── */
+
+.c3-head-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.c3-work {
+  margin: clamp(36px, 5vw, 68px) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-work > li {
+  border-bottom: 1px solid var(--c3-faint);
+}
+
+.c3-work-row {
+  --c: #ecebe6;
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 0 clamp(16px, 2.6vw, 40px);
+  padding: clamp(26px, 3.4vw, 48px) 0;
+  isolation: isolate;
+  transition: padding 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* the study's own colour washes in from the right under the pointer */
+.c3-work-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(270deg, color-mix(in srgb, var(--c) 16%, transparent), transparent 70%);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3-work-num {
+  color: var(--c3-mute);
+}
+
+.c3-work-main {
+  display: grid;
+  gap: 14px;
+}
+
+.c3-work-tag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--c3-mute);
+}
+
+.c3-work-tag i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.c3-work-main strong {
+  max-width: 32ch;
+  font-size: clamp(1.5rem, 2.9vw, 2.7rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.c3-work-row > svg {
+  color: var(--c3-mute);
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.25s;
+}
+
+@media (hover: hover) {
+  .c3-work-row:hover {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .c3-work-row:hover::before {
+    transform: scaleX(1);
+  }
+
+  .c3-work-row:hover > svg {
+    color: var(--c);
+    transform: translateX(4px);
+  }
+}
+
+.c3-work-row:focus-visible {
+  outline: 2px solid #c8f250;
+  outline-offset: 2px;
+}
+
+/* ── Home: the systems as a bento grid ──────────────────────────────────────────────────── */
+
+.c3-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+  margin: clamp(36px, 5vw, 68px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c3-bento > li {
+  grid-column: span 4;
+}
+
+.c3-bento > li.is-lead {
+  grid-column: span 5;
+  grid-row: span 2;
+}
+
+.c3-bento > li:nth-child(2),
+.c3-bento > li:nth-child(5) {
+  grid-column: span 4;
+}
+
+.c3-bento > li:nth-child(3),
+.c3-bento > li:nth-child(4) {
+  grid-column: span 3;
+}
+
+.c3-bento > li.is-web {
+  grid-column: span 8;
+}
+
+.c3-tile {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 2.2vw, 28px);
+}
+
+.c3-tile h3 {
+  margin: 14px 0 0;
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+/* the whole tile is the link */
+.c3-tile h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.c3-tile h3 a:focus-visible {
+  outline: none;
+}
+
+.c3-tile:has(h3 a:focus-visible) {
+  outline: 2px solid #c8f250;
+  outline-offset: 2px;
+}
+
+.c3-tile-sum {
+  max-width: 38ch;
+  margin: 14px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+.c3-tile-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--c3-mute);
+  transition: color 0.25s;
+}
+
+.c3-tile-more svg {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3-spot:hover .c3-tile-more {
+  color: var(--c3-ink);
+}
+
+.c3-spot:hover .c3-tile-more svg {
+  transform: translateX(4px);
+}
+
+.c3-bento > li.is-lead h3 {
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+}
+
+.c3-tile-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(18px, 2.4vw, 36px);
+  margin: clamp(18px, 2vw, 26px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c3-tile-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--c3-faint);
+  font-size: 0.95rem;
+}
+
+.c3-tile-list li {
+  flex-wrap: wrap;
+}
+
+.c3-tile-list .c3-mono {
+  font-size: 0.62rem;
+  color: rgba(236, 235, 230, 0.6);
+}
+
+/* ── Home: one headline figure and a row of key figures ─────────────────────────────────── */
+
+.c3-bold {
+  display: grid;
+  grid-template-columns: auto minmax(0, 26rem);
+  align-items: end;
+  gap: clamp(18px, 3vw, 44px);
+  margin-top: clamp(8px, 1vw, 16px);
+}
+
+.c3-bold-fig {
+  margin: 0;
+  font-size: clamp(5.6rem, 19vw, 17rem);
+  font-weight: 500;
+  line-height: 0.82;
+  letter-spacing: -0.07em;
+  font-variant-numeric: tabular-nums;
+}
+
+.c3-bold-text {
+  margin: 0 0 clamp(6px, 1.4vw, 20px);
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.45;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+.c3-bold-text strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: clamp(1.3rem, 2.1vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--c3-ink);
+}
+
+.c3-bold-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 36px);
+  margin: clamp(36px, 5vw, 68px) 0 0;
+}
+
+.c3-bold-row > div {
+  padding-top: 20px;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-bold-row dt {
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.c3-bold-row dd {
+  margin: 14px 0 0;
+  line-height: 1.6;
+  color: var(--c3-mute);
+}
+
+/* ── Home: the statement, whose words fill in with scroll ───────────────────────────────── */
+
+.c3-statement {
+  padding: clamp(96px, 15vw, 240px) var(--c3-pad);
+  border-top: 1px solid var(--c3-faint);
+  background: var(--c3-bg);
+}
+
+.c3-statement p {
+  max-width: 18ch;
+  margin: 0 auto;
+  font-size: clamp(2.3rem, 7.2vw, 6.4rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.c3-statement .is-soft {
+  color: #c8f250;
+}
+
+/* only once the script is running do words start fainter; --p is the scroll progress, --w the word's
+   place. The faintest state still clears 3:1 contrast, the level for text this large. */
+.c3-statement.is-live span {
+  opacity: clamp(0.4, calc((var(--p, 0) * (var(--n) + 4) - var(--w)) * 0.5 + 0.4), 1);
+  transition: opacity 0.25s linear;
+}
+
+/* an invisible landing point at the top of a section, for links from the old one-page site */
+.c3-anchor {
+  position: absolute;
+  top: 0;
+}
+
+/* ── Home: the index of the whole site ──────────────────────────────────────────────────── */
+
+.c3-explore {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: clamp(36px, 5vw, 68px) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+  border-left: 1px solid var(--c3-faint);
+}
+
+.c3-explore > li {
+  border-right: 1px solid var(--c3-faint);
+  border-bottom: 1px solid var(--c3-faint);
+}
+
+.c3-explore-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: clamp(180px, 17vw, 240px);
+  padding: clamp(18px, 2vw, 26px);
+  transition: background-color 0.3s;
+}
+
+.c3-explore-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--c3-ink);
+}
+
+.c3-explore-top svg {
+  color: var(--c3-mute);
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.25s;
+}
+
+.c3-explore-link b {
+  margin-top: auto;
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.c3-explore-link > span:last-child {
+  min-height: 2.9em;
+  margin-top: 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  .c3-explore-link:hover {
+    background: rgba(200, 242, 80, 0.06);
+  }
+
+  .c3-explore-link:hover .c3-explore-top svg {
+    color: #c8f250;
+    transform: translateX(4px);
+  }
+}
+
+.c3-explore-link:focus-visible {
+  outline: 2px solid #c8f250;
+  outline-offset: -2px;
+}
+
+/* ── What we build: every system as one row ─────────────────────────────────────────────── */
+
+.c3-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Why GenosAI, and the technology stack ──────────────────────────────────────────────── */
+
+.c3-why {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 3.4vw, 52px) clamp(16px, 2.4vw, 36px);
+  margin: clamp(36px, 5vw, 68px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c3-why li {
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-why-num {
+  margin: 0;
+  color: var(--c3-mute);
+}
+
+.c3-why h3 {
+  margin: clamp(18px, 2.4vw, 32px) 0 0;
+  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.c3-why li > p:nth-of-type(2) {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+.c3-why-proof {
+  margin: auto 0 0;
+  padding-top: 18px;
+  line-height: 1.6;
+  color: #c8f250;
+}
+
+.c3-tech-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+  margin-top: clamp(56px, 7vw, 104px);
+}
+
+.c3-tech-head h3 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.5vw, 2.3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.c3-tech-head p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--c3-mute);
+}
+
+.c3-tech {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(22px, 3vw, 36px) 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--c3-faint);
+  border-radius: 10px;
+  background: #101014;
+}
+
+.c3-tech > li {
+  padding: clamp(20px, 2.4vw, 32px);
+}
+
+.c3-tech > li + li {
+  border-left: 1px solid var(--c3-faint);
+}
+
+.c3-tech h4 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.c3-tech > li > p {
+  margin: 10px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+.c3-tech .c3-chips {
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.c3-tech .c3-chips li {
+  padding: 5px 9px;
+  font-size: 0.62rem;
+}
+
+/* ── Where we work ──────────────────────────────────────────────────────────────────────── */
+
+.c3-reach {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  align-items: end;
+  gap: clamp(28px, 5vw, 80px);
+}
+
+.c3-reach-text p {
+  max-width: 36rem;
+  margin: 0 0 14px;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+.c3-reach-text .c3-ghost {
+  margin-top: 10px;
+}
+
+/* the map keeps its place while its code loads, so nothing below it jumps */
+.c3-map {
+  aspect-ratio: 2 / 1;
+  margin-top: clamp(28px, 4vw, 56px);
+}
+
+/* the map fills the space kept for it at every width (its own tablet shape left a gap below it) */
+.c3-map > div {
+  aspect-ratio: 2 / 1;
+}
+
+.c3-map-still {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.c3-reach-lists {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 4vw, 64px);
+  margin-top: clamp(24px, 3vw, 44px);
+  padding-top: clamp(22px, 2.6vw, 32px);
+  border-top: 1px solid var(--c3-faint);
+}
+
+.c3-reach-label {
+  margin: 0;
+  color: var(--c3-ink);
+}
+
+.c3-reach-lists .c3-chips {
+  margin-top: 14px;
+}
+
+/* ── 05 Questions ───────────────────────────────────────────────────────────────────────── */
+
+.c3-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(32px, 5vw, 80px);
+}
+
+@media (min-width: 1081px) and (min-height: 620px) {
+  .c3-faq > .c3-head {
+    position: sticky;
+    top: 112px;
+  }
+}
+
+.c3-faq-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-faq-list li {
+  border-bottom: 1px solid var(--c3-faint);
+}
+
+.c3-faq-list h3 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.c3-faq-list button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 22px 0;
+  border: 0;
+  background: none;
+  color: var(--c3-ink);
+  font: inherit;
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.c3-faq-list button .c3-mono {
+  color: var(--c3-mute);
+  font-weight: 400;
+}
+
+.c3-faq-list button i {
+  position: relative;
+  width: 14px;
+  height: 14px;
+}
+
+.c3-faq-list button i::before,
+.c3-faq-list button i::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6.5px;
+  width: 14px;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3-faq-list button i::after {
+  transform: rotate(90deg);
+}
+
+.c3-faq-list li.is-open button i::after {
+  transform: rotate(0deg);
+}
+
+.c3-faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3-faq-list li.is-open .c3-faq-panel {
+  grid-template-rows: 1fr;
+}
+
+.c3-faq-panel > div {
+  overflow: hidden;
+}
+
+.c3-faq-panel p {
+  max-width: 40rem;
+  margin: 0;
+  padding: 0 0 24px 39px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+/* ── 06 Book ────────────────────────────────────────────────────────────────────────────── */
+
+.c3-book-section {
+  background:
+    radial-gradient(60% 70% at 80% 30%, rgba(200, 242, 80, 0.08), transparent 70%),
+    var(--c3-bg);
+}
+
+.c3-book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+}
+
+.c3-book-points {
+  display: grid;
+  gap: 0;
+  max-width: 30rem;
+  margin: clamp(26px, 3.4vw, 44px) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--c3-faint);
+}
+
+.c3-book-points li {
+  display: grid;
+  grid-template-columns: 6.4em 1fr;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--c3-faint);
+  color: var(--c3-mute);
+}
+
+.c3-book-points strong {
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: #c8f250;
+  white-space: nowrap;
+}
+
+.c3-book-proof {
+  margin: 22px 0 0;
+  color: var(--c3-mute);
+}
+
+.c3-form-card {
+  position: relative;
+  padding: clamp(20px, 2.6vw, 34px);
+  border: 1px solid rgba(200, 242, 80, 0.32);
+  border-radius: 12px;
+  background: #101014;
+  box-shadow: 0 50px 110px -50px rgba(0, 0, 0, 0.95);
+}
+
+.c3-form-card form {
+  display: grid;
+  gap: 16px;
+}
+
+.c3-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.c3-form-card label {
+  display: grid;
+  gap: 8px;
+}
+
+.c3-form-card label > span {
+  color: var(--c3-mute);
+}
+
+.c3-form-card label > span i {
+  font-style: normal;
+  text-transform: lowercase;
+}
+
+.c3-form-card input,
+.c3-form-card textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--c3-faint);
+  border-radius: 6px;
+  background: #0b0b0d;
+  color: var(--c3-ink);
+  font: inherit;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+
+.c3-form-card textarea {
+  resize: vertical;
+  min-height: 108px;
+}
+
+.c3-form-card input::placeholder,
+.c3-form-card textarea::placeholder {
+  color: rgba(236, 235, 230, 0.4);
+}
+
+.c3-form-card input:focus,
+.c3-form-card textarea:focus {
+  border-color: #c8f250;
+  outline: none;
+}
+
+.c3-form-card .c3-btn {
+  justify-content: center;
+  width: 100%;
+  border: 0;
+  background: #c8f250;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.c3-form-card .c3-btn:hover,
+.c3-form-card .c3-btn:focus-visible {
+  background: var(--c3-ink);
+}
+
+.c3-form-card .c3-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.c3-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.c3-form-error {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #ff8fa8;
+}
+
+.c3-form-fine {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: rgba(236, 235, 230, 0.6);
+}
+
+.c3-form-fine a {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+.c3-form-done {
+  display: grid;
+  gap: 14px;
+  padding: clamp(20px, 4vw, 48px) 0;
+  color: var(--c3-mute);
+}
+
+.c3-form-done p {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.c3-form-done .c3-form-done-title {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--c3-ink);
+}
+
+/* ── Booking bar on phones ──────────────────────────────────────────────────────────────── */
+
+.c3-sticky {
+  display: none;
+}
+
+@media (max-aspect-ratio: 11/10) {
+  .c3-sticky {
+    position: fixed;
+    left: 14px;
+    right: 84px;
+    bottom: 16px;
+    z-index: 80;
+    display: block;
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition:
+      opacity 0.3s,
+      transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .c3-sticky.is-on {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .c3-sticky .c3-btn {
+    justify-content: center;
+    width: 100%;
+    padding: 16px 14px;
+    box-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.9);
+  }
+}
+
+/* ── Narrower screens ───────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 1080px) {
+  .c3-case-item,
+  .c3-case-item:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+
+  .c3-case-item:last-child {
+    grid-column: span 6;
+  }
+
+  .c3-costs,
+  .c3-steps4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .c3-costs li:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .c3-costs li:nth-child(n + 3) {
+    margin-top: 12px;
+    border-top: 1px solid var(--c3-faint);
+  }
+
+  .c3-faq,
+  .c3-book,
+  .c3-reach {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c3-why,
+  .c3-explore {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .c3-bold-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .c3-bento > li,
+  .c3-bento > li:nth-child(n),
+  .c3-bento > li.is-lead {
+    grid-column: span 6;
+    grid-row: auto;
+  }
+
+  .c3-bento > li.is-lead,
+  .c3-bento > li.is-web {
+    grid-column: span 12;
+  }
+
+  .c3-work-row {
+    grid-template-columns: 2.4rem minmax(0, 1fr) 18px;
+    grid-template-areas: 'num main arrow';
+  }
+
+  .c3-work-num {
+    grid-area: num;
+    align-self: start;
+    padding-top: 2px;
+  }
+
+  .c3-work-main {
+    grid-area: main;
+  }
+
+  .c3-work-row > svg {
+    grid-area: arrow;
+  }
+
+  .c3-tech {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c3-tech > li + li {
+    border-top: 1px solid var(--c3-faint);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .c3-case-item,
+  .c3-case-item:nth-child(-n + 2),
+  .c3-case-item:last-child {
+    grid-column: span 6;
+  }
+
+  .c3-costs,
+  .c3-steps4,
+  .c3-field-row,
+  .c3-why,
+  .c3-reach-lists,
+  .c3-bold,
+  .c3-tile-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c3-bento > li,
+  .c3-bento > li:nth-child(n),
+  .c3-bento > li.is-lead {
+    grid-column: span 12;
+  }
+
+  .c3-work-row {
+    grid-template-columns: minmax(0, 1fr) 18px;
+    grid-template-areas:
+      'num arrow'
+      'main arrow';
+    row-gap: 14px;
+  }
+
+  .c3-explore-link {
+    min-height: 150px;
+  }
+
+  .c3-costs li,
+  .c3-costs li + li {
+    margin-top: 0;
+    padding: 22px 0 4px;
+    border-left: 0;
+  }
+
+  .c3-costs li + li {
+    margin-top: 12px;
+    border-top: 1px solid var(--c3-faint);
+  }
+
+  .c3-stack {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .c3-marquee {
+    width: 100%;
+  }
+
+  .c3-stack-note {
+    display: none;
+  }
+
+  .c3-faq-panel p {
+    padding-left: 0;
+  }
+
+  .c3-book-points li {
+    grid-template-columns: 6.4em 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c3-rise {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* one still row of logos instead of a moving one */
+  .c3-marquee ul[aria-hidden='true'] {
+    display: none;
+  }
+}
+
+/* ═══ Inner pages ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Older pages and article bodies still carry the previous look's utility classes. Inside the
+   site's design scope their display type follows the new typeface and its tighter setting. */
+.c3-root .font-display {
+  font-family: var(--c3-sans);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.c3-page {
+  min-height: 80vh;
+  padding: clamp(118px, 13vw, 164px) var(--c3-pad) clamp(72px, 9vw, 128px);
+  background: var(--c3-bg);
+}
+
+.c3-page--text .c3-wrap {
+  max-width: 880px;
+}
+
+.c3-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0 0 clamp(22px, 3vw, 40px);
+  padding: 0;
+  list-style: none;
+  color: var(--c3-mute);
+}
+
+.c3-crumbs li + li::before {
+  content: '/';
+  margin-right: 10px;
+  opacity: 0.5;
+}
+
+.c3-crumbs a:hover,
+.c3-crumbs a:focus-visible {
+  color: var(--c3-ink);
+}
+
+.c3-crumbs [aria-current] {
+  color: var(--c3-ink);
+}
+
+.c3-h1p {
+  max-width: 19ch;
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 5.3rem);
+  font-weight: 500;
+  line-height: 0.97;
+  letter-spacing: -0.048em;
+  text-wrap: balance;
+}
+
+.c3-page--text .c3-h1p {
+  font-size: clamp(2.3rem, 5vw, 4.2rem);
+}
+
+.c3-h1p em {
+  font-style: normal;
+  color: rgba(236, 235, 230, 0.46);
+}
+
+/* beside the booking form the title has half the width */
+.c3-book .c3-h1p {
+  font-size: clamp(2.3rem, 4.4vw, 4rem);
+}
+
+.c3-pagehead .c3-lede {
+  max-width: 41rem;
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+}
+
+.c3-pagehead .c3-actions {
+  animation: none;
+}
+
+.c3-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: clamp(20px, 2.6vw, 30px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c3-chips li {
+  padding: 7px 11px;
+  border: 1px solid var(--c3-faint);
+  border-radius: 4px;
+  color: var(--c3-mute);
+}
+
+.c3-chips li.is-key {
+  border-color: rgba(200, 242, 80, 0.5);
+  color: #c8f250;
+}
+
+/* figures in a row */
+.c3-statrow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin: clamp(36px, 5vw, 64px) 0 0;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-statrow div {
+  padding: 24px clamp(14px, 2vw, 28px) 6px 0;
+}
+
+.c3-statrow div + div {
+  padding-left: clamp(14px, 2vw, 28px);
+  border-left: 1px solid var(--c3-faint);
+}
+
+.c3-statrow dt {
+  font-size: clamp(1.9rem, 3.3vw, 3.1rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* four figures share the narrower reading column on articles and case studies */
+.c3-page--text .c3-statrow dt {
+  font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+}
+
+.c3-statrow dd {
+  max-width: 24ch;
+  margin: 12px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--c3-mute);
+}
+
+/* a titled block: heading left, content right */
+.c3-block {
+  /* a link to this block stops with its title clear of the fixed header */
+  scroll-margin-top: 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: clamp(24px, 5vw, 80px);
+  margin-top: clamp(56px, 7vw, 104px);
+  padding-top: clamp(28px, 3.4vw, 44px);
+  border-top: 1px solid var(--c3-faint);
+}
+
+.c3-block .c3-h2 {
+  font-size: clamp(1.7rem, 3vw, 2.7rem);
+}
+
+.c3-block-head .c3-lede {
+  font-size: 0.975rem;
+}
+
+.c3-page--text .c3-block {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+/* numbered list of things built */
+.c3-builds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: build;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-builds li {
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 0.7fr) minmax(0, 1.3fr);
+  align-items: baseline;
+  gap: 8px 18px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--c3-faint);
+  counter-increment: build;
+}
+
+.c3-builds li::before {
+  content: '0' counter(build);
+  font-family: var(--c3-mono-font);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  color: var(--c3-mute);
+}
+
+.c3-builds h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.c3-builds p {
+  margin: 0;
+  font-size: 0.975rem;
+  line-height: 1.55;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+/* plain marked list */
+.c3-marks {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-marks li {
+  display: grid;
+  grid-template-columns: 2.6em 1fr;
+  align-items: baseline;
+  gap: 18px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--c3-faint);
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+.c3-marks li::before {
+  content: '';
+  width: 14px;
+  height: 1px;
+  background: #c8f250;
+  transform: translateY(-0.3em);
+}
+
+.c3-marks strong {
+  font-weight: 500;
+}
+
+.c3-marks span {
+  color: var(--c3-mute);
+}
+
+/* price tiers */
+.c3-tiers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-tiers li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 24px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--c3-faint);
+}
+
+.c3-tiers h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.c3-tiers p {
+  grid-column: 1;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--c3-mute);
+}
+
+.c3-tiers strong {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: #c8f250;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.c3-tiers-note {
+  margin: 16px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--c3-mute);
+}
+
+/* cards in a grid (services, articles) */
+.c3-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
+  margin: clamp(32px, 4vw, 56px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c3-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(20px, 2.2vw, 28px);
+}
+
+.c3-card h2,
+.c3-card h3 {
+  margin: 14px 0 0;
+  font-size: clamp(1.3rem, 1.9vw, 1.6rem);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.c3-card h2 a::after,
+.c3-card h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.c3-card > p {
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+.c3-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: auto;
+  padding-top: 22px;
+  color: var(--c3-mute);
+}
+
+.c3-card-foot strong {
+  font-weight: 400;
+  color: #c8f250;
+}
+
+.c3-card-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin: calc(clamp(20px, 2.2vw, 28px) * -1) calc(clamp(20px, 2.2vw, 28px) * -1) 6px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--c3-faint);
+  background: #0e0e12;
+}
+
+.c3-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: clamp(56px, 7vw, 96px) 0 0;
+  color: var(--c3-mute);
+}
+
+.c3-group::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--c3-faint);
+}
+
+.c3-group + .c3-h2 {
+  margin-top: 20px;
+}
+
+/* closing call to action */
+.c3-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px 48px;
+  margin-top: clamp(64px, 8vw, 120px);
+  padding: clamp(24px, 3.4vw, 48px);
+  border: 1px solid rgba(200, 242, 80, 0.3);
+  border-radius: 12px;
+  background: linear-gradient(120deg, rgba(200, 242, 80, 0.08), rgba(200, 242, 80, 0) 50%), #101014;
+}
+
+.c3-cta .c3-kicker {
+  color: #c8f250;
+}
+
+.c3-cta-title {
+  max-width: 17ch;
+  margin: 0;
+  font-size: clamp(1.9rem, 4vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.c3-cta-title em {
+  font-style: normal;
+  color: rgba(236, 235, 230, 0.46);
+}
+
+.c3-cta-proof {
+  margin: 18px 0 0;
+  color: var(--c3-mute);
+}
+
+.c3-cta .c3-actions {
+  margin: 0;
+  animation: none;
+}
+
+/* long-form text: articles, case studies, legal pages */
+.c3-prose {
+  max-width: 46rem;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: rgba(236, 235, 230, 0.78);
+}
+
+.c3-prose h2 {
+  margin: 2.4em 0 0.7em;
+  font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: var(--c3-ink);
+}
+
+.c3-prose h3 {
+  margin: 2em 0 0.6em;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--c3-ink);
+}
+
+.c3-prose p,
+.c3-prose ul,
+.c3-prose ol {
+  margin: 0 0 1.2em;
+}
+
+.c3-prose ul,
+.c3-prose ol {
+  padding-left: 1.3em;
+}
+
+.c3-prose ul {
+  list-style: disc;
+}
+
+.c3-prose ol {
+  list-style: decimal;
+}
+
+.c3-prose li + li {
+  margin-top: 0.45em;
+}
+
+.c3-prose strong {
+  font-weight: 500;
+  color: var(--c3-ink);
+}
+
+.c3-prose a {
+  color: var(--c3-ink);
+  text-decoration: underline !important;
+  text-decoration-color: rgba(200, 242, 80, 0.7) !important;
+  text-underline-offset: 3px;
+}
+
+.c3-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 clamp(16px, 2vw, 24px);
+  color: var(--c3-mute);
+}
+
+.c3-meta span + span::before {
+  content: '·';
+  margin-right: 14px;
+  opacity: 0.6;
+}
+
+.c3-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: clamp(18px, 2.4vw, 28px) 0 0;
+}
+
+.c3-article-cover {
+  margin: clamp(32px, 4vw, 56px) 0 0;
+}
+
+.c3-article-body {
+  margin-top: clamp(36px, 5vw, 64px);
+}
+
+/* 404 */
+.c3-lost {
+  display: grid;
+  align-content: center;
+  min-height: 62vh;
+}
+
+.c3-lost .c3-h1p {
+  font-size: clamp(3.4rem, 12vw, 9rem);
+}
+
+@media (max-width: 900px) {
+  .c3-block {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .c3-builds li {
+    grid-template-columns: 2.6em 1fr;
+  }
+
+  .c3-builds p {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .c3-statrow div,
+  .c3-statrow div + div {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .c3-statrow div + div {
+    border-top: 1px solid var(--c3-faint);
+  }
+
+  .c3-tiers li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c3-tiers strong {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+/* ── Inner pages: pieces shared with the home page ──────────────────────────────────────── */
+
+.c3-block-more {
+  margin: clamp(22px, 3vw, 36px) 0 0;
+}
+
+.c3-why--page {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+@media (max-width: 680px) {
+  .c3-why--page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.c3-block .c3-map {
+  margin-top: 0;
+}
+
+.c3-where-chips {
+  margin-top: clamp(18px, 2.4vw, 28px);
+}
+
+/* ── Footer: the name set as wide as the page, fading into the background ───────────────── */
+
+.footer-wordmark-box {
+  container-type: inline-size;
+  margin-bottom: 18px;
+}
+
+/* sized from the footer's own width, so the name spans it on every screen; the last sliver of the
+   letters sinks below the edge */
+.footer-wordmark {
+  height: 0.72em;
+  margin: 0;
+  overflow: hidden;
+  font-size: 30vw;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  text-align: center;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(180deg, rgba(236, 235, 230, 0.34), rgba(236, 235, 230, 0.04) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@supports (font-size: 1cqw) {
+  .footer-wordmark {
+    font-size: 39cqw;
+  }
+}
+
+/* ── Home: who we work with, what each system takes over, and the people it leaves in charge ── */
+
+.c3-fit {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(26px, 3vw, 44px) clamp(16px, 2.4vw, 36px);
+  margin: clamp(36px, 5vw, 68px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c3-fit > li {
+  padding-top: 18px;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-fit h3 {
+  margin: 0;
+  font-size: clamp(1.1rem, 1.4vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.c3-fit p {
+  margin: 10px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+/* the last cell asks the question the list cannot answer */
+.c3-fit > li.is-ask {
+  grid-column: span 2;
+  border-top-color: #c8f250;
+}
+
+.c3-fit > li.is-ask a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 6px 0;
+  color: #c8f250;
+}
+
+.c3-fit > li.is-ask a svg {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3-fit > li.is-ask a:hover svg {
+  transform: translateX(4px);
+}
+
+.c3-fit > li.is-ask a:focus-visible {
+  outline: 2px solid #c8f250;
+  outline-offset: 4px;
+}
+
+.c3-why--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.c3-why--four .c3-why-num {
+  color: #c8f250;
+}
+
+/* what a system takes off the team: the line a tile leads with */
+.c3-tile-relief {
+  max-width: 32ch;
+  margin: clamp(18px, 2.2vw, 28px) 0 clamp(18px, 2vw, 26px);
+  font-size: clamp(1rem, 1.25vw, 1.12rem);
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.c3-bento > li.is-lead .c3-tile-relief {
+  max-width: 26ch;
+  margin-top: auto;
+  padding-top: 24px;
+  font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+@media (max-width: 1080px) {
+  .c3-fit,
+  .c3-why--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .c3-fit,
+  .c3-why--four {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c3-fit {
+    gap: 20px;
+  }
+
+  .c3-fit > li.is-ask {
+    grid-column: auto;
+  }
+}
+
+/* ── Inner pages: what a system takes over, what the team keeps ─────────────────────────── */
+
+.c3-shift {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 36px);
+  margin: 0;
+}
+
+.c3-shift > div {
+  padding-top: 18px;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-shift > div:last-child {
+  border-top-color: #c8f250;
+}
+
+.c3-shift dt {
+  color: var(--c3-mute);
+}
+
+.c3-shift > div:last-child dt {
+  color: #c8f250;
+}
+
+.c3-shift dd {
+  max-width: 30ch;
+  margin: 14px 0 0;
+  font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.c3-card-keeps {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--c3-mute);
+}
+
+.c3-card-keeps .c3-mono {
+  display: block;
+  margin-bottom: 4px;
+  color: #c8f250;
+}
+
+.c3-fit--page {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+@media (max-width: 680px) {
+  .c3-shift,
+  .c3-fit--page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── The core: a button either side of it, to step through the systems without scrolling ── */
+
+.c3-nav {
+  display: none;
+}
+
+.c3-live .c3-nav {
+  display: block;
+}
+
+.c3-nav-btn {
+  position: absolute;
+  top: var(--nav-y, 43%);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgba(236, 235, 230, 0.26);
+  border-radius: 50%;
+  background: rgba(11, 11, 13, 0.62);
+  color: var(--c3-ink);
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 0.25s,
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.c3-nav-btn.is-prev {
+  left: var(--nav-left, 34px);
+}
+
+.c3-nav-btn.is-next {
+  left: var(--nav-right, calc(100% - 34px));
+}
+
+.c3-nav-btn svg {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.c3-nav-btn.is-prev svg {
+  transform: scaleX(-1);
+}
+
+@media (hover: hover) {
+  .c3-nav-btn:hover {
+    border-color: var(--c3-accent, #c8f250);
+    background: rgba(11, 11, 13, 0.86);
+    color: var(--c3-accent, #c8f250);
+  }
+
+  .c3-nav-btn.is-next:hover svg {
+    transform: translateX(3px);
+  }
+
+  .c3-nav-btn.is-prev:hover svg {
+    transform: scaleX(-1) translateX(3px);
+  }
+}
+
+.c3-nav-btn:focus-visible {
+  outline: 2px solid #c8f250;
+  outline-offset: 3px;
+}
+
+/* with no room beside the text for the core, the two buttons sit together at the foot of the screen */
+.c3-navlow .c3-nav-btn {
+  top: auto;
+  bottom: clamp(18px, 6svh, 56px);
+  transform: translateX(-50%);
+}
+
+.c3-navlow .c3-nav-btn.is-prev {
+  left: calc(50% - 30px);
+}
+
+.c3-navlow .c3-nav-btn.is-next {
+  left: calc(50% + 30px);
+}
+
+/* The headline's first line is its widest. On narrow phones it is set a little smaller, so it
+   stays on two lines instead of breaking mid-sentence. */
+@media (max-width: 374px) {
+  .c3-h1 {
+    font-size: 2.55rem;
+  }
+}
+
+@media (max-width: 339px) {
+  .c3-h1 {
+    font-size: 2.2rem;
+  }
+}
+
+/* The lowest windows (a small phone on its side): the step label already counts "03 / 06", so the
+   marks at the foot give way to the link. */
+@media (min-aspect-ratio: 11/10) and (max-height: 374px) {
+  .c3-live .c3-rail {
+    display: none;
+  }
+}

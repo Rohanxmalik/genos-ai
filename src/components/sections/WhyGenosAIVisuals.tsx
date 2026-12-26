@@ -90,83 +90,7 @@ export function IntegrationsVisual() {
   )
 }
 
-/* ─── 2. Cross-functional team working one problem ─────────────── */
-
-const THREAD = [
-  {
-    role: 'Data scientist',
-    initials: 'DS',
-    tint: 'bg-violet-500/20 text-violet-200',
-    text: 'Accuracy drops on scanned PDFs. I pulled 40 failing samples into a test set.',
-  },
-  {
-    role: 'AI specialist',
-    initials: 'AI',
-    tint: 'bg-indigo-500/20 text-indigo-200',
-    text: 'Handwriting is the common thread. A vision model reads those fields far better than OCR.',
-    // Only shown on wide screens, where the card has room for four messages
-    wideOnly: true,
-  },
-  {
-    role: 'Engineer',
-    initials: 'EN',
-    tint: 'bg-sky-500/15 text-sky-200',
-    text: 'Added a vision pass for handwritten fields before the parser runs.',
-  },
-  {
-    role: 'Designer',
-    initials: 'DE',
-    tint: 'bg-fuchsia-500/15 text-fuchsia-200',
-    text: 'Low-confidence values get highlighted so finance can check them in one click.',
-  },
-]
-
-export function TeamVisual() {
-  return (
-    <Frame glow="-right-24 -top-24">
-      <div className={`absolute inset-x-4 top-5 bottom-5 flex flex-col md:inset-x-5 ${PANEL}`}>
-        <div className="border-b border-white/[0.06] px-4 py-3">
-          <p className={CAPTION}>Invoice extraction</p>
-          <p className="mt-0.5 text-[0.875rem] font-medium text-white/85">Handwritten totals are read wrong</p>
-        </div>
-
-        {/* min-h-0 lets the thread shrink and clip on narrow cards so the footer stays in view */}
-        <div className="flex min-h-0 flex-col gap-4 overflow-hidden px-4 py-4 [mask-image:linear-gradient(to_bottom,black_calc(100%-16px),transparent)]">
-          {THREAD.map((message, i) => (
-            <div
-              key={message.role}
-              className={`relative gap-3 ${message.wideOnly ? 'hidden min-[1400px]:flex' : 'flex'} ${
-                i < THREAD.length - 1
-                  ? 'after:absolute after:left-[11.5px] after:top-7 after:-bottom-4 after:w-px after:bg-white/[0.08]'
-                  : ''
-              }`}
-            >
-              <span
-                className={`grid size-6 shrink-0 place-items-center rounded-full text-[0.625rem] font-semibold ring-4 ring-[#131318] ${message.tint}`}
-              >
-                {message.initials}
-              </span>
-              <div>
-                <p className="text-[0.75rem] font-medium text-white/70">{message.role}</p>
-                <p className="mt-0.5 text-[0.78rem] leading-[1.55] text-white/45">{message.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-auto flex items-center gap-2 border-t border-white/[0.06] px-4 py-3 text-[0.75rem]">
-          <span className="grid size-4 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
-            <Check className="size-2.5" strokeWidth={3} />
-          </span>
-          <span className="text-white/75">Fix shipped</span>
-          <span className="text-white/35">All 40 samples pass</span>
-        </div>
-      </div>
-    </Frame>
-  )
-}
-
-/* ─── 3. Messy input turned into a structured record ───────────── */
+/* ─── 2. Messy input turned into a structured record ───────────── */
 
 const FIELDS = [
   { name: 'Vendor', value: 'Acme Corp', confidence: 96 },
@@ -217,7 +141,7 @@ export function DataVisual() {
   )
 }
 
-/* ─── 4. Production runs, monitored from day one ───────────────── */
+/* ─── 3. Production runs, monitored from day one ───────────────── */
 
 const HOURLY_LOAD = [18, 14, 11, 9, 8, 10, 16, 28, 44, 58, 63, 60, 57, 61, 66, 62, 55, 49, 41, 35, 30, 26, 22, 20]
 
@@ -283,85 +207,3 @@ export function ProductionVisual() {
   )
 }
 
-/* ─── 5. Data turned into a decision someone can act on ────────── */
-
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const REFUND_REQUESTS = [30, 82, 36, 28, 26, 24, 22]
-const SPIKE_DAY = 1
-
-// Chart coordinates in a 0–100 box: x spreads days evenly, y is inverted so higher values sit higher
-const POINTS = REFUND_REQUESTS.map((value, i): [number, number] => [(i / (DAYS.length - 1)) * 100, 100 - value])
-
-function smoothPath(points: [number, number][]) {
-  return points.reduce((d, [x, y], i) => {
-    if (i === 0) return `M${x} ${y}`
-    const [px, py] = points[i - 1]
-    const mx = (px + x) / 2
-    return `${d} C${mx} ${py} ${mx} ${y} ${x} ${y}`
-  }, '')
-}
-
-export function InsightVisual() {
-  const line = smoothPath(POINTS)
-  const [spikeX, spikeY] = POINTS[SPIKE_DAY]
-
-  return (
-    <Frame glow="-right-20 -bottom-28">
-      <div className={`absolute inset-x-4 top-5 bottom-5 flex flex-col lg:inset-x-6 lg:top-6 ${PANEL}`}>
-        <p className="px-4 pt-3.5 text-[0.8125rem] font-medium text-white/80">Refund requests this week</p>
-
-        <div className="relative mx-4 mt-4 min-h-[96px] flex-1">
-          <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-            <defs>
-              <linearGradient id="why-insight-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="rgb(167 139 250)" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="rgb(167 139 250)" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path d={`${line} L100 100 L0 100 Z`} fill="url(#why-insight-fill)" />
-            <path d={line} fill="none" stroke="rgb(196 181 253)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-            <line
-              x1={spikeX}
-              y1={spikeY}
-              x2="100"
-              y2={spikeY}
-              stroke="rgb(196 181 253 / 0.45)"
-              strokeWidth="1"
-              strokeDasharray="3 3"
-              vectorEffect="non-scaling-stroke"
-              className="hidden md:block"
-            />
-          </svg>
-
-          <span
-            aria-hidden="true"
-            className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-300 ring-4 ring-violet-400/20"
-            style={{ left: `${spikeX}%`, top: `${spikeY}%` }}
-          />
-        </div>
-
-        <div className={`mx-4 mt-2 mb-3.5 flex justify-between ${CAPTION}`}>
-          {DAYS.map((day) => (
-            <span key={day}>{day}</span>
-          ))}
-        </div>
-
-        {/* Sits under the chart on small screens; floats over the chart's empty corner from md up */}
-        <div className="mx-4 mb-4 rounded-xl border border-violet-400/25 bg-[#17141f] p-3.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] md:absolute md:right-4 md:top-14 md:mx-0 md:mb-0 md:w-[min(64%,330px)]">
-          <p className="text-[0.8125rem] font-medium leading-snug text-white/85">Refund requests spiked on Tuesday</p>
-          <p className="mt-1 text-[0.75rem] leading-[1.5] text-white/45">
-            Most mention late delivery from one warehouse.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <span className="rounded-full bg-white px-3 py-1.5 text-[0.6875rem] font-semibold text-[#0A0A0F]">
-              Alert operations
-            </span>
-            <span className="rounded-full border border-white/15 px-3 py-1.5 text-[0.6875rem] text-white/70">
-              Draft customer reply
-            </span>
-          </div>
-        </div>
-      </div>
-    </Frame>
-  )
-}

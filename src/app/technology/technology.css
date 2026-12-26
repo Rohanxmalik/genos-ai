@@ -1,0 +1,286 @@
+/* /technology: the stack as a bento of cards that light up under the pointer, then two lists.
+   Everything here is prefixed c3-tk-; shared pieces (chips, blocks, the spotlight card) come from theme.css. */
+
+.c3-tk-layers {
+  margin-top: clamp(56px, 7vw, 104px);
+}
+
+.c3-tk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.c3-tk-head .c3-h2 {
+  font-size: clamp(1.7rem, 3vw, 2.7rem);
+}
+
+/* ── the bento ──────────────────────────────────────────────────────────────────────────── */
+
+.c3-tk-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+  margin: clamp(22px, 3vw, 36px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c3-tk-tile {
+  grid-column: span 6;
+}
+
+.c3-tk-tile--wide {
+  grid-column: span 7;
+}
+
+.c3-tk-tile--figure {
+  grid-column: span 5;
+}
+
+.c3-tk-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 2.4vw, 32px);
+}
+
+.c3-tk-index {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--c3-mute);
+}
+
+.c3-tk-index span {
+  padding: 3px 7px;
+  border: 1px solid var(--c3-faint);
+  border-radius: 3px;
+  color: var(--c3-ink);
+}
+
+.c3-tk-index b {
+  margin-left: auto;
+  font-weight: 400;
+  color: #c8f250;
+}
+
+.c3-tk-card h3 {
+  margin: clamp(22px, 3vw, 40px) 0 0;
+  font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.c3-tk-text {
+  max-width: 34rem;
+  margin: 12px 0 0;
+  font-size: 0.975rem;
+  line-height: 1.55;
+  color: var(--c3-mute);
+  text-wrap: pretty;
+}
+
+.c3-tk-tools {
+  gap: 6px;
+  margin-top: auto;
+  padding-top: clamp(20px, 2.6vw, 30px);
+}
+
+.c3-tk-tools li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  font-size: 0.64rem;
+  background: rgba(11, 11, 13, 0.6);
+  transition:
+    border-color 0.25s,
+    color 0.25s;
+}
+
+.c3-tk-tools img {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+@media (hover: hover) {
+  .c3-tk-tools li:hover {
+    border-color: rgba(236, 235, 230, 0.45);
+    color: var(--c3-ink);
+  }
+}
+
+/* the figure card: one large numeral over a faint engineering grid */
+.c3-tk-card--figure::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(236, 235, 230, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 235, 230, 0.07) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(120% 90% at 100% 0%, #000, transparent 72%);
+  pointer-events: none;
+}
+
+/* the numeral and its sentence sit at the foot of the card, like a poster */
+.c3-tk-figure {
+  margin: auto 0 0;
+  padding-top: 28px;
+  font-size: clamp(6rem, 13vw, 11rem);
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.07em;
+  font-variant-numeric: tabular-nums;
+}
+
+.c3-tk-card--figure .c3-tk-text {
+  max-width: 24rem;
+}
+
+/* ── engineering practice, quoted from the case studies ─────────────────────────────────── */
+
+/* cards share a row while they fit; one left alone on a row takes its full width */
+.c3-tk-practice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c3-tk-practice > li {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.c3-tk-card--small {
+  padding: clamp(18px, 2vw, 26px);
+}
+
+.c3-tk-kind {
+  margin: 0;
+  color: #c8f250;
+}
+
+.c3-tk-quote {
+  margin: 14px 0 0;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+/* ── the two lists: by system, and as shipped ───────────────────────────────────────────── */
+
+.c3-tk-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(236, 235, 230, 0.55);
+}
+
+.c3-tk-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 12px clamp(18px, 2.6vw, 36px);
+  padding: 20px 0;
+  border-bottom: 1px solid var(--c3-faint);
+}
+
+.c3-tk-list > li > div > p {
+  margin: 0;
+  font-size: 0.62rem;
+  color: rgba(236, 235, 230, 0.6);
+}
+
+.c3-tk-list h3 {
+  margin: 8px 0 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.c3-tk-list h3 a {
+  display: inline;
+  transition: color 0.25s;
+}
+
+.c3-tk-list h3 svg {
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--c3-mute);
+  vertical-align: 0.05em;
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.25s;
+}
+
+.c3-tk-list h3 a:hover svg,
+.c3-tk-list h3 a:focus-visible svg {
+  color: #c8f250;
+  transform: translateX(4px);
+}
+
+.c3-tk-list .c3-chips {
+  gap: 6px;
+  margin: 0;
+}
+
+.c3-tk-list .c3-chips li {
+  padding: 5px 9px;
+  font-size: 0.62rem;
+}
+
+.c3-tk-all {
+  margin-top: 22px;
+}
+
+/* keyboard focus, in the site's accent */
+.c3-tk-all:focus-visible,
+.c3-tk-list h3 a:focus-visible {
+  outline: 2px solid #c8f250;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ── narrower screens ───────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 1080px) {
+  .c3-tk-tile--wide,
+  .c3-tk-tile--figure {
+    grid-column: span 12;
+  }
+
+  .c3-tk-tile--figure .c3-tk-figure {
+    padding-top: 12px;
+    font-size: clamp(4.5rem, 14vw, 7rem);
+  }
+}
+
+@media (max-width: 760px) {
+  .c3-tk-tile {
+    grid-column: span 12;
+  }
+
+  .c3-tk-list > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* No pointer to follow on touch screens, and no moving light for visitors who prefer less motion:
+   the cards keep their border highlight and lose the glow. */
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .c3-tk-card.c3-spot::before {
+    display: none;
+  }
+}

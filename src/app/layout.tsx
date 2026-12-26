@@ -1,20 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
-import { EtheralShadowBg } from "@/components/ui/etheral-shadow-bg";
-import { RouteBackground } from "@/components/RouteBackground";
-import { LoadingScreen } from "@/components/LoadingScreen";
+import { ChromeGate } from "@/components/ChromeGate";
+import { ThemeScope } from "@/components/site/ThemeScope";
+import { SiteBackground } from "@/components/SiteBackground";
+import { SiteHeader } from "@/components/SiteHeader";
+import { Footer } from "@/components/sections/Footer";
 import { SpotlightCursor } from "@/components/ui/spotlight-cursor";
-import {
-  getOrganizationSchema,
-  getServicesSchema,
-  getFAQSchema,
-  getReviewSchema,
-  getWebPageSchema,
-} from "@/lib/structured-data";
 import { WhatsAppWidget } from "@/components/WhatsAppWidget";
-import { BackButton } from "@/components/BackButton";
+import { getAllCaseStudies } from "@/lib/case-studies/case-studies";
+import { getOrganizationSchema, getReviewSchema, SITE_DESCRIPTION } from "@/lib/structured-data";
+import { AI_SERVICE_DETAILS, WEB_SERVICE_DETAILS } from "@/lib/services";
+import { OG_IMAGE, SITE_NAME, SITE_TITLE, SITE_URL, X_HANDLE } from "@/lib/site-facts";
 import "./globals.css";
+import "./theme.css";
 
 const instrumentSerif = Instrument_Serif({
   weight: "400",
@@ -23,34 +22,39 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
+// The site's type: Geist for text and headings, Geist Mono for labels and figures.
+// (The header and footer keep the original Instrument Serif wordmark and Satoshi.)
+const sans = Geist({ subsets: ["latin"], variable: "--font-c3-sans", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-c3-mono", display: "swap" });
+
+// Satoshi stays on Fontshare's servers: its license allows self-hosting on our own site but
+// not passing the files on, and this repository is public.
+const SATOSHI_CSS = "https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,800&display=swap";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://genosai.tech"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default:
-      "GenosAI | #1 AI Automation Agency | Custom AI Systems for Business",
+    default: SITE_TITLE,
     template: "%s | GenosAI",
   },
-  description:
-    "GenosAI is a global AI automation agency that builds custom AI chatbots, voice AI agents, workflow automation, and intelligent business systems. Founder-led delivery of 23 client projects across 5 countries: USA, UK, UAE, India, and Australia.",
+  description: SITE_DESCRIPTION,
   keywords: [
-    "AI automation agency",
-    "custom AI solutions",
-    "AI chatbot development",
-    "voice AI agents",
-    "workflow automation",
-    "business process automation",
-    "AI systems for business",
-    "AI lead qualification",
-    "AI cold calling",
-    "AI outreach automation",
+    "applied AI engineering",
+    "custom AI systems",
+    "multi-agent systems",
+    "conversational AI",
+    "real-time speech AI",
+    "document intelligence",
+    "edge computer vision",
+    "process orchestration",
+    "predictive lead intelligence",
     "enterprise AI solutions",
+    "AI systems for business",
     "GenosAI",
-    "AI agency",
-    "best AI automation company",
   ],
-  authors: [{ name: "GenosAI", url: "https://genosai.tech" }],
-  creator: "GenosAI",
-  publisher: "GenosAI",
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   robots: {
     index: true,
     follow: true,
@@ -62,26 +66,19 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: "https://genosai.tech",
-  },
+  // No site-wide canonical, link-preview title or URL: each page declares its own (or the
+  // preview falls back to the page's own <title>), so inner pages never pose as the home page.
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://genosai.tech",
-    siteName: "GenosAI",
-    title:
-      "GenosAI | #1 AI Automation Agency | Custom AI Systems for Business",
-    description:
-      "We build custom AI chatbots, voice AI agents, workflow automation, and intelligent business systems. 23 client projects delivered by our founder across 5 countries.",
+    siteName: SITE_NAME,
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    site: "@AiGenos81577",
-    creator: "@AiGenos81577",
-    title: "GenosAI | #1 AI Automation Agency",
-    description:
-      "Custom AI chatbots, voice AI, workflow automation & intelligent systems for businesses worldwide.",
+    site: X_HANDLE,
+    creator: X_HANDLE,
+    images: [OG_IMAGE.url],
   },
 };
 
@@ -90,30 +87,46 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   userScalable: true,
-  themeColor: "#0A0A0F",
+  themeColor: "#0b0b0d",
 };
 
-const jsonLdScripts = [
-  getOrganizationSchema(),
-  ...getServicesSchema(),
-  getFAQSchema(),
-  getReviewSchema(),
-  getWebPageSchema(),
-];
+// Site-wide structured data. Page-specific blocks (services, FAQ) live on the pages they describe.
+const jsonLdScripts = [getOrganizationSchema(), getReviewSchema()];
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // The navbar's Case Studies menu: the first three published studies, on every page
+  const studies = getAllCaseStudies();
+  // only what the Services menu shows goes to the browser
+  const pick = (service: { slug: string; name: string; kicker: string }) => ({ slug: service.slug, name: service.name, note: service.kicker });
+  const navServices = { ai: AI_SERVICE_DETAILS.map(pick), web: WEB_SERVICE_DETAILS.map(pick) };
+  const featuredCases = studies.slice(0, 3).map((c) => ({
+    slug: c.slug,
+    // the descriptive name, not the headline: a study's figures stay on its own page
+    title: c.seoTitle,
+    industry: c.industry,
+    category: c.category,
+  }));
+
   return (
     <html lang="en">
       <head>
-        {/* Satoshi font from CDN (not available on Google Fonts) */}
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,800&display=swap"
-          rel="stylesheet"
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
+        {/* Satoshi's stylesheet is added by script so it never blocks the first paint: until it
+            arrives, text shows in the size-matched "Satoshi Fallback" (globals.css), so the swap
+            barely moves anything. Visitors without JavaScript get the normal link. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var l=document.createElement('link');l.rel='stylesheet';l.href=${JSON.stringify(SATOSHI_CSS)};document.head.appendChild(l)})()`,
+          }}
         />
+        <noscript>
+          <link href={SATOSHI_CSS} rel="stylesheet" />
+        </noscript>
         {/* JSON-LD Structured Data for SEO & GEO */}
         {jsonLdScripts.map((schema, i) => (
           <script
@@ -124,22 +137,34 @@ export default function RootLayout({
         ))}
       </head>
       <body
-        className={`${instrumentSerif.variable} font-body bg-bg-dark text-text-on-dark overflow-x-hidden antialiased`}
+        className={`${instrumentSerif.variable} ${sans.variable} ${mono.variable} font-body bg-[#0b0b0d] text-text-on-dark antialiased`}
       >
-        <LoadingScreen />
-        <EtheralShadowBg />
-        <RouteBackground />
-        <SpotlightCursor
-          config={{
-            radius: 150,
-            brightness: 5.0,
-            color: "#ffffff",
-            smoothing: 0.12,
-          }}
-        />
-        <SmoothScrollProvider>{children}</SmoothScrollProvider>
-        <BackButton />
-        <WhatsAppWidget />
+        <a href="#content" className="skip-link">
+          Skip to content
+        </a>
+        <ChromeGate>
+          <SiteBackground />
+          <ChromeGate onlyOn="/classic">
+            <SpotlightCursor
+              config={{
+                radius: 150,
+                brightness: 5.0,
+                color: "#ffffff",
+                smoothing: 0.12,
+              }}
+            />
+          </ChromeGate>
+          <SiteHeader featuredCases={featuredCases} caseCount={studies.length} services={navServices} />
+        </ChromeGate>
+        <div id="content" tabIndex={-1} className="outline-none">
+          <SmoothScrollProvider>
+            <ThemeScope>{children}</ThemeScope>
+          </SmoothScrollProvider>
+        </div>
+        <ChromeGate>
+          <Footer />
+          <WhatsAppWidget />
+        </ChromeGate>
       </body>
     </html>
   );
