@@ -17,7 +17,7 @@
     "gsap": "^3.14.2",
     "lenis": "^1.3.18",
     "lucide-react": "^0.577.0",
-    "next": "16.1.6",
+    "next": "16.5.3",
     "next-mdx-remote": "^6.0.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
@@ -38,7 +38,7 @@
     "@types/react-dom": "^19",
     "dotted-map": "^3.1.0",
     "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
