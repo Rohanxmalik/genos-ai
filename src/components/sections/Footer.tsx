@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Linkedin } from 'lucide-react'
+import { BrandMark } from '@/components/BrandMark'
 import { AI_SERVICES, CONTACT_EMAIL, COUNTRIES_SHORT, FACT_TEXT, LINKEDIN_URL, WEB_SERVICES, X_URL } from '@/lib/site-facts'
 
 const NAV_LINKS = [
@@ -43,7 +44,8 @@ export function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.8fr_0.8fr_1.15fr_1fr] gap-x-10 gap-y-12 mb-16">
           {/* Brand */}
           <div>
-            <Link href="/" className="font-display text-[1.5rem] text-white tracking-[-0.02em] inline-block mb-4">
+            <Link href="/" className="font-display text-[1.5rem] text-white tracking-[-0.02em] inline-flex items-center gap-2.5 mb-4">
+              <BrandMark className="h-10 w-auto shrink-0" />
               GenosAI
             </Link>
             <p className="text-[0.85rem] leading-[1.6] text-white/65 max-w-[34ch]">

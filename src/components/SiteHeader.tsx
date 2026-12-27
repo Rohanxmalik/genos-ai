@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ArrowUpRight } from 'lucide-react'
+import { BrandMark } from '@/components/BrandMark'
 import { useMediaQuery, useReducedMotion } from '@/hooks/useMotionPrefs'
 
 /* Shared header for every page. Links are real URLs, so they work from any page. */
@@ -509,8 +510,10 @@ export function SiteHeader({
           href="/"
           aria-label="GenosAI home"
           onClick={() => setMobileOpen(false)}
-          className="font-display text-[1.4rem] text-white tracking-[-0.02em] min-h-11 inline-flex items-center"
+          className="font-display text-[1.4rem] text-white tracking-[-0.02em] min-h-11 inline-flex items-center gap-2.5"
         >
+          {/* No room beside the full menu until xl */}
+          <BrandMark className="h-9 w-auto shrink-0 lg:hidden xl:block" />
           GenosAI
         </Link>
 
