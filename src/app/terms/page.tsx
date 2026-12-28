@@ -31,7 +31,7 @@ export default function TermsPage() {
             written scope, price and timeline with you.
           </li>
           <li>
-            Case studies describe real projects with client names withheld. Where a case study says that figures,
+            Case studies describe real projects, most with client names withheld. Where a case study says that figures,
             conversations or screens are illustrative or synthetic, they are examples, not client data.
           </li>
           <li>

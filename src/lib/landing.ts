@@ -277,4 +277,5 @@ export const CASE_COLORS: Record<string, string> = {
   'ai-deal-sourcing-pipeline': '#2fd6b5',
   'ai-acquisition-due-diligence': '#ffb53d',
   'edge-ai-inventory-verification': '#5aa2ff',
+  'academic-society-membership-platform': '#ff7a50',
 }

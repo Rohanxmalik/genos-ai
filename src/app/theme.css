@@ -1015,7 +1015,8 @@
   grid-column: span 2;
 }
 
-.c3-case-item:nth-child(-n + 2) {
+/* three to a row; when that would leave two over (5, 8, 11…), the first row holds two wide cards */
+.c3-case-item:where(:first-child:nth-last-child(3n + 2), :first-child:nth-last-child(3n + 2) + *) {
   grid-column: span 3;
 }
 
@@ -2254,12 +2255,11 @@
 /* ── Narrower screens ───────────────────────────────────────────────────────────────────── */
 
 @media (max-width: 1080px) {
-  .c3-case-item,
-  .c3-case-item:nth-child(-n + 2) {
+  .c3-case-item {
     grid-column: span 3;
   }
 
-  .c3-case-item:last-child {
+  .c3-case-item:last-child:nth-child(odd) {
     grid-column: span 6;
   }
 
@@ -2335,9 +2335,7 @@
 }
 
 @media (max-width: 680px) {
-  .c3-case-item,
-  .c3-case-item:nth-child(-n + 2),
-  .c3-case-item:last-child {
+  .c3-case-item {
     grid-column: span 6;
   }
 

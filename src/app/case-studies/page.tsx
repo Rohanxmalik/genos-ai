@@ -36,6 +36,8 @@ const collectionSchema = {
 
 export default function CaseStudiesPage() {
   const caseStudies = getAllCaseStudies()
+  // three cards to a row; when that would leave two over, the first row holds two (see .c3-case-item)
+  const lead = caseStudies.length % 3 === 2 ? 2 : 0
 
   return (
     <>
@@ -53,19 +55,18 @@ export default function CaseStudiesPage() {
           }
           title={
             <>
-              Five systems. <em>Every number is on the page.</em>
+              Six systems. <em>Every number is on the page.</em>
             </>
           }
-          lede="What we built, how it works and what it measured, for clients in construction, real estate, investment and warehouse operations. Each study says where its numbers come from. Client names are withheld."
+          lede="What we built, how it works and what it measured, for clients in construction, real estate, investment, warehouse operations and academia. Each study says where its numbers come from. Most client names are withheld."
         />
 
         {caseStudies.length === 0 ? (
           <p className="c3-lede">No case studies published yet.</p>
         ) : (
           <ul className="c3-cases" aria-label="All case studies">
-            {/* the first row holds two cards, the rows after it three */}
             {caseStudies.map((study, i) => (
-              <CardMotion key={study.slug} className="c3-case-item" index={i} column={i < 2 ? i : (i - 2) % 3}>
+              <CardMotion key={study.slug} className="c3-case-item" index={i} column={i < lead ? i : (i - lead) % 3}>
                 <CaseCard study={study} as="h2" />
               </CardMotion>
             ))}
